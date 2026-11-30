@@ -1,0 +1,45 @@
+{
+  "title": "Gallery Title",
+  "og": {
+    "title": "Gallery Title Art Dump",
+    "description": "Description of the art dump for social embeds.",
+    "url": "https://pinecone.rodeo/art-dump/2.html",
+    "image": "https://pinecone.rodeo/art-dump/2/example-image-1.jpg",
+    "themeColor": "15844367"
+  },
+  "description": "Introductory paragraph for the gallery. Supports <strong>HTML</strong> and <a href=\"../index.html\">links</a>.",
+  "audioNote": {
+    "enabled": false,
+    "text": "Optional note about the audio clip.",
+    "src": "2/pronunciation.wav",
+    "type": "audio/wav"
+  },
+  "sections": [
+    {
+      "pieces": [
+        {
+          "image": "2/example-image-1.jpg",
+          "alt": "Alt text for screen readers",
+          "credit": "Title, Year, Medium, Dimensions, Saved Location / Collection",
+          "caption": "Your personal notes or commentary on this piece. Leave empty or omit if none."
+        },
+        {
+          "image": "2/example-image-2.png",
+          "alt": "Second artwork alt text",
+          "credit": "Second Title, Year, Artist / Collection",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "pieces": [
+        {
+          "image": "2/example-image-3.jpg",
+          "alt": "Third artwork alt text",
+          "credit": "Third Title, Year, Artist / Saved Location",
+          "caption": "Putting items into a new section object automatically places an <hr> divider between groups."
+        }
+      ]
+    }
+  ]
+}
