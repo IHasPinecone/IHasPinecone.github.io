@@ -10,6 +10,37 @@ xmlns:content="http://purl.org/rss/1.0/modules/content/"
 
     
     <item>
+      <title><![CDATA[Elihu Vedder]]></title>
+      <link>https://ihaspinecone.github.io/art-dump/2.html</link>
+      <guid>https://ihaspinecone.github.io/art-dump/2.html</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+      <description><![CDATA[I found Elihu Vedder a much more complicated artist than Józef Chełmoński so this is a significantly larger art dump.]]></description>
+      <content:encoded><![CDATA[
+  <h1 id="gallery-heading"></h1>
+  <p class="gallery-description" id="gallery-description"></p>
+
+  <div class="audio-note" id="audio-note" style="display: none;">
+    <p id="audio-text"></p>
+    <audio id="audio-player" controls preload="none">
+        Your browser does not support audio.
+    </audio>
+  </div>
+
+  <div class="gallery" id="gallery" data-src="https://ihaspinecone.github.io/art-dump/2/gallery.json"></div>
+
+  <div class="lightbox" id="lightbox">
+      <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <p>
+      <a href="https://ihaspinecone.github.io/index.html">
+          <img class="centerimage" src="https://ihaspinecone.github.io/bg/RWAssets/back.gif" alt="Back" />
+      </a>
+  </p>
+]]></content:encoded>
+    </item>
+
+    <item>
       <title><![CDATA[Rubáiyát of Omar Khayyám]]></title>
       <link>https://ihaspinecone.github.io/art-dump/rubaiyat.html</link>
       <guid>https://ihaspinecone.github.io/art-dump/rubaiyat.html</guid>
