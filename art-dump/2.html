@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=VT323&display=swap"
+      rel="stylesheet" />
+    <link rel="stylesheet" href="1/artdump.css" />
+    <title id="page-title">Art Dump 2</title>
+    <meta id="og-title" content="Art Dump 2" property="og:title" />
+    <meta id="og-description" content="" property="og:description" />
+    <meta id="og-url" content="https://pinecone.rodeo/art-dump/2.html" property="og:url" />
+    <meta id="og-image" content="" property="og:image" />
+    <meta id="theme-color" content="15844367" data-react-helmet="true" name="theme-color" />
+    <meta name="twitter:card" content="summary_large_image">
+    <script src="/layout.js" defer></script>
+    <script src="/scripts/artdump.js" defer></script>
+</head>
+
+<body>
+  <h1 id="gallery-heading"></h1>
+  <p class="gallery-description" id="gallery-description"></p>
+
+  <div class="audio-note" id="audio-note" style="display: none;">
+    <p id="audio-text"></p>
+    <audio id="audio-player" controls preload="none">
+        Your browser does not support audio.
+    </audio>
+  </div>
+
+  <div class="gallery" id="gallery" data-src="2/gallery.json"></div>
+
+  <div class="lightbox" id="lightbox">
+      <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <p>
+      <a href="../index.html">
+          <img class="centerimage" src="../bg/RWAssets/back.gif" alt="Back" />
+      </a>
+  </p>
+</body>
+</html>
