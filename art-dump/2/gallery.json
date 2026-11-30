@@ -1,43 +1,141 @@
 {
-  "title": "Gallery Title",
+  "title": "Elihu Vedder",
   "og": {
-    "title": "Gallery Title Art Dump",
-    "description": "Description of the art dump for social embeds.",
+    "title": "Elihu Vedder Art Dump",
+    "description": "I found Elihu Vedder a much more complicated artist than Józef Chełmoński so this is a significantly larger art dump.",
     "url": "https://pinecone.rodeo/art-dump/2.html",
     "image": "https://pinecone.rodeo/art-dump/2/example-image-1.jpg",
     "themeColor": "15844367"
   },
-  "description": "Introductory paragraph for the gallery. Supports <strong>HTML</strong> and <a href=\"../index.html\">links</a>.",
-  "audioNote": {
-    "enabled": false,
-    "text": "Optional note about the audio clip.",
-    "src": "2/pronunciation.wav",
-    "type": "audio/wav"
-  },
+  "description": "As with the <a href ="1.html">last art dump</a>, this is not a systematic examination of the artist’s work, or even a list of his most notable work. This is just what stood out to me while looking through their oeuvre. (Yeah, the engineer knows what oeuvre means. I'm coming for you liberal arts majors.)",
   "sections": [
     {
       "pieces": [
         {
-          "image": "2/example-image-1.jpg",
-          "alt": "Alt text for screen readers",
-          "credit": "Title, Year, Medium, Dimensions, Saved Location / Collection",
-          "caption": "Your personal notes or commentary on this piece. Leave empty or omit if none."
+          "image": "../faith/star/vedder-star-of-bethlehem.jpg",
+          "alt": "Star of Bethlehem",
+          "credit": "Star of Bethlehem, 1879–80<br>Milwaukee Art Museum, Gift of Mrs. Montgomery Sears, M1925.2.",
+          "caption": "I mean come on look at that, this piece is so good. This is what I saw that made me go down this rabbit hole. So much religious art focuses on clarity and in doing so downplays the importance of what’s happening. This piece really screams the epicness of the Birth of Christ. The entire world reacted to his birth, the clouds circle and a shockingly bright light throws orange light across the landscape."
         },
-        {
-          "image": "2/example-image-2.png",
-          "alt": "Second artwork alt text",
-          "credit": "Second Title, Year, Artist / Collection",
-          "caption": ""
+	{
+          "image": "2/Prayer_for_Death_in_the_Desert.jpg",
+          "alt": "Prayer for Death in the Desert",
+          "credit": "",
+          "caption": "Vedder’s work was a lot more intimidating to me <a href='1.html'>Chelmonski’s</a>. With Chelmonski it was obvious what the paintings were trying to present; “Look at how these people live” “see how the birds take off in the morning.” Meanwhile scrolling through Vedder’s work throws stuff like this at me. The characters are much more romantic, the images are much more dramatic with extreme emotions. Vedder’s Wikipedia says he is a “Symbolist” painter, which is a movement that apparently was a direct response to Realism (Chelmonski’s style). I guess it’s unsurprising I found switching between them so jarring."
+        },
+	{
+          "image": "2/The_Dead_Alchemist.jpg",
+          "alt": "The Dead Alchemist",
+          "credit": "The Dead Alchemist (c 1868), oil on panel, 36.6 × 51 cm, Brooklyn Museum, New York, NY. Photo courtesy of Brooklyn Museum, via Wikimedia Commons.",
+          "caption": "There’s crap all over his workshop, he’s slumped and defeated on the ground, with the notebook open like he fell asleep mid-work. When I see this I imagine someone left behind by the times, he’s still giving his life to his work, while the world doesn’t care for his work anymore. The giant white wall behind him really evokes that for me. I imagine Alchemists weren’t in high demand by the 19th century? Someone correct me on my <a href=”./guestbook.html”>guestbook</a> if I’m wrong.<br>There’s also a lot of small details in this piece I really like. I love the glass bottle by his feet next to some giant collapsed apparatus."
+        },
+	{
+          "image": "2/The_Questioner_of_the_Sphinx.gif",
+          "alt": "Questioner of the Sphinx",
+          "credit": "The Questioner of the Sphinx (1863), oil on canvas, 92 × 107 cm, Museum of Fine Arts Boston, Boston, MA. Wikimedia Commons.",
+          "caption": "What do you hear bud? What is inside there?<br>I love how this piece doesn’t feel like real life. The color of the sky, the crumbling ruins, the sphinx perfectly at ground level, the stark shadow on its face. This whole scene feels so much larger than life, like a dream. Also until the day I die I’ll always appreciate a tasteful skull in the corner of a painting."
+        },
+	{
+          "image": "2/The_Questioner_of_the_Sphinx_-_(MeisterDrucke-588177).jpg",
+          "alt": "Questioner of the Sphinx alt",
+          "credit": "",
+          "caption": "I think this was Vedder’s second attempt at this painting I like this one a lot less because it doesn’t have that dreamlike quality. I don’t know, the framing is just too different. It does still have the tasteful skull in the corner though."
+        },
+	{
+          "image": "2/A_Glimpse_into_Hell,_or_Fear.jpg",
+          "alt": "Fear",
+          "credit": "",
+          "caption": "Even though Vedder lived in Rome, he was born in America and a lot of his work is currently in American Museums. I really want to see his stuff on display but museums always have so much art in storage and it seems thats where a lot of his stuff is. Also look at that lady on the right’s eyes."
         }
       ]
     },
     {
       "pieces": [
         {
-          "image": "2/example-image-3.jpg",
-          "alt": "Third artwork alt text",
-          "credit": "Third Title, Year, Artist / Saved Location",
-          "caption": "Putting items into a new section object automatically places an <hr> divider between groups."
+          "image": "2/Fisherman_and_Mermaid.jpg",
+          "alt": "Fisherman and Mermaid",
+          "credit": "Fisherman and Mermaid (between 1888 and 1898), oil on canvas, 41 x 71.8 cm, Harvard Art Museum, Cambridge, MA.",
+          "caption": "No man don’t do it!<br>I don’t know if this based on a myth but I can tell you for sure it’s not going to end well for our kid here. She's gonna end up eating him or something."
+        },
+	{
+          "image": "2/lair-of-sea-serpent.jpg",
+          "alt": "Lair of the Sea Serpent",
+          "credit": "",
+          "caption": "Here's one for anyone using public domain art in their RPGs. Y’all should really take a look at symbolist painters they paint awesome stuff like this guy here.<br>This is like, very insidious though. This massive serpent feels very dangerous. This would not fit a “slay epic monsters” game. I want to see this as the cover for an OSR module with a really dangerous beastie in it like Black Wurm of Brandonsford."
+        },
+	{
+          "image": "2/elihu-vedder-soul-of-the-sunflower.jpg",
+          "alt": "Soul of the Sunflower",
+          "credit": "",
+          "caption": ""
+        },
+	{
+          "image": "2/elihu-vedder--the-sorrowing-soul-between-doubt-and-faith.webp",
+          "alt": "The Sorrowing Soul Between Doubt and Faith",
+          "credit": "The Sorrowing Soul Between Doubt and Faith. 1900 oil on canvas 41 x 53cm Scan from Cornell University",
+          "caption": "[insert commentary here about division between classical education and Christianity]"
+        },
+	{
+          "image": "2/vedderrocsegg.jpg",
+          "alt": "",
+          "credit": "The Roc’s Egg. 1868 oil on canvas 7 1/2 x 16 1/8 in. Chrysler Museum of Art. Elihu Vedder (1836–1923), The Roc’s Egg (1868), oil on canvas, 19.1 x 41 cm, Chrysler Museum of Art, Norfolk, VA. The Athenaeum.",
+          "caption": "This egg is so menacing. There's only one tiny hole in it."
+        }
+      ]
+	{
+      "pieces": [
+        {
+          "image": "2/veddersphinxseashore.jpeg",
+          "alt": "The Sphinx of the Seashore",
+          "credit": "Elihu Vedder (1836–1923), The Sphinx of the Seashore (1879), oil on canvas, 40.6 x 71.1 cm, Fine Arts Museums of San Francisco, de Young, San Francisco, CA. The Athenaeum.",
+          "caption": ""
+        }
+        }
+      ]
+    },
+	{
+      "pieces": [
+        {
+          "image": "2/.jpg",
+          "alt": "The Waves at Palo",
+          "credit": "Waves at Palo [Lazio, Italy] (1874), oil on cardboard, 12 1/8 in x 16 7/8 in, High Museum of Art, Atlanta, Georgia.",
+          "caption": ""
+        },
+	{
+          "image": "2/etruscan-girl-with-turtle.jpg",
+          "alt": "Etruscan Girl with Turtle",
+          "credit": "",
+          "caption": ""
+        },
+	{
+          "image": "2/Return-from-Calvary-Elihu-Vedder-oil-painting.jpeg",
+          "alt": "Return from Calvary",
+          "credit": "",
+          "caption": ""
+        },
+	{
+          "image": "2/Tree-and-Graves-on-the-Way-to-Tel-El-Armano-Egypt.jpg",
+          "alt": "Tree and Graves on the Way to Tel El Armano Egypt",
+          "credit": "",
+          "caption": ""
+        },
+	{
+          "image": "2/Elihu_Vedder_-_The_Greek_Actors_Daughter_1875_-_(MeisterDrucke-833885).jpg",
+          "alt": "The Greek Actors Daughter",
+          "credit": "",
+          "caption": ""
+        },
+	{
+          "image": "2/.jpg",
+          "alt": "The Head of Medusa",
+          "credit": "Head of Medusa (1878), oil on canvas, 27.9 x 32.4 cm, Detroit Institute of Arts, Detroit, MI. Wikimedia Commons.",
+          "caption": ""
+        },
+	{
+          "image": "2/SAAM-1978.108.40_2.jpg",
+          "alt": "The Last Man",
+          "credit": "The Last Man (XXXX), charcoal, Smithsonian.",
+          "caption": "According to Wikipedia Vedder’s most famous work is 35 pieces he did for a translation of a Persian poem. You can find an upload of the book here. <a href='rubaiyat.html'>here</a><br>If you’re looking for a recommendation I’d say just flip to a random page and read a single stanza as a standalone poem. I think something is lost when you read them all together. Stanza 60 is one of my favorites."
         }
       ]
     }
