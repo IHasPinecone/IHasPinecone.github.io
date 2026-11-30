@@ -7,7 +7,7 @@
     "image": "https://pinecone.rodeo/art-dump/2/example-image-1.jpg",
     "themeColor": "15844367"
   },
-  "description": "As with the <a href ="1.html">last art dump</a>, this is not a systematic examination of the artist’s work, or even a list of his most notable work. This is just what stood out to me while looking through their oeuvre. (Yeah, the engineer knows what oeuvre means. I'm coming for you liberal arts majors.)",
+  "description": "As with the <a href ='1.html'>last art dump</a>, this is not a systematic examination of the artist’s work, or even a list of his most notable work. This is just what stood out to me while looking through their oeuvre. (Yeah, the engineer knows what oeuvre means. I'm coming for you liberal arts majors.)",
   "sections": [
     {
       "pieces": [
