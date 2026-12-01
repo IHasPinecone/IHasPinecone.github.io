@@ -43,8 +43,9 @@
           "caption": ""
         }
       ]},
-      "pieces",":", [
-	{
+    {
+      "pieces": [
+        {
           "image": "2/Prayer_for_Death_in_the_Desert.jpg",
           "alt": "Prayer for Death in the Desert",
           "credit": "Prayer for Death in the Desert, ca. 1867, oil on canvas, 13 7/8 × 49 5/8 in. (35.2 × 126 cm), Brooklyn Museum, Gift of the American Academy of Arts and Letters, 55.40. Photo courtesy of Brooklyn Museum, via Wikimedia Commons.",
@@ -74,10 +75,8 @@
           "credit": "A Glimpse into Hell, or Fear, c. 1888–1898, oil on canvas, 40 × 52.4 cm (15 3/4 × 20 5/8 in.), The Art Institute of Chicago, George F. Harding Collection, 1982.776.",
           "caption": "Even though Vedder lived in Rome, he was born in America and a lot of his work is currently in American Museums. I really want to see his stuff on display but I don't know when it'll actually go on display. Look at that lady on the right, that expression is so good."
         }
-      ]]
-    },
-    
-	{
+      ]},
+    {
       "pieces": [
         {
           "image": "2/etruscan-girl-with-turtle.jpg",
@@ -103,9 +102,8 @@
           "credit": "Star of Bethlehem, 1879–80. Milwaukee Art Museum, Gift of Mrs. Montgomery Sears, M1925.2.",
           "caption": "I mean come on look at that, this piece is so good. So much religious art focuses on clarify (Here is what happened and how). But this evokes nature reacting to Christ's Birth to me. This is the piece that made me look at all his other work."
         }
-	  ]
-    },
-	{
+	  ]},
+    {
       "pieces": [
         {
           "image": "2/Waves_at_Palo.jpg",
@@ -134,5 +132,6 @@
         }
       ]
     }
-  
+  ]
+}
 ]
