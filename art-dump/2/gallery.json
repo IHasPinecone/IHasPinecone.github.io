@@ -13,46 +13,6 @@
     {
       "pieces": [
         {
-          "image": "../faith/star/vedder-star-of-bethlehem.jpg",
-          "alt": "Star of Bethlehem",
-          "credit": "Star of Bethlehem, 1879–80<br>Milwaukee Art Museum, Gift of Mrs. Montgomery Sears, M1925.2.",
-          "caption": "I mean come on look at that, this piece is so good. This is what I saw that made me go down this rabbit hole."
-        },
-	{
-          "image": "2/Prayer_for_Death_in_the_Desert.jpg",
-          "alt": "Prayer for Death in the Desert",
-          "credit": "Prayer for Death in the Desert, ca. 1867, oil on canvas, 13 7/8 × 49 5/8 in. (35.2 × 126 cm), Brooklyn Museum, Gift of the American Academy of Arts and Letters, 55.40. Photo courtesy of Brooklyn Museum, via Wikimedia Commons.",
-          "caption": "Vedder’s work was a lot more intimidating to me <a href='1.html'>Chelmonski’s</a>. With Chelmonski it was obvious what the paintings were trying to present; “Look at how these people live” “see how the birds take off in the morning.” Meanwhile scrolling through Vedder’s work throws stuff like this at me. The characters are much more romantic, the images are much more dramatic, the emotions are much more extreme. Vedder’s Wikipedia says he is a “Symbolist” painter, which is a movement that apparently was a direct response to Realism (Chelmonski’s style). I guess it’s unsurprising I found switching between them so jarring."
-        },
-	{
-          "image": "2/The_Dead_Alchemist.jpg",
-          "alt": "The Dead Alchemist",
-          "credit": "The Dead Alchemist (c 1868), oil on panel, 36.6 × 51 cm, Brooklyn Museum, New York, NY. Photo courtesy of Brooklyn Museum, via Wikimedia Commons.",
-          "caption": "There’s crap all over his workshop, he’s slumped and defeated on the ground, his notebook is open like he fell asleep mid-work. He seems like someone ignored by the world. He is giving his life to this, but no one cares. Also things like that giant white wall next to a bunch of old instruments make me think he's been doing this a while but is being left behind.<br>I imagine Alchemists weren’t in high demand by the 19th century? Someone correct me on my <a href=”../guestbook.html”>guestbook</a> if I’m wrong."
-        },
-	{
-          "image": "2/The_Questioner_of_the_Sphinx.gif",
-          "alt": "Questioner of the Sphinx",
-          "credit": "The Questioner of the Sphinx (1863), oil on canvas, 92 × 107 cm, Museum of Fine Arts Boston, Boston, MA. Wikimedia Commons.",
-          "caption": "What do you hear bud? What is inside there?<br>This piece doesn’t feel like real life: the color of the sky, the crumbling ruins, the sphinx perfectly at ground level, the stark shadow on its face. This feels like a dream space. Also until the day I die I’ll always appreciate a tasteful skull in the corner of a painting."
-        },
-	{
-          "image": "2/The_Questioner_of_the_Sphinx_-_(MeisterDrucke-588177).jpg",
-          "alt": "Questioner of the Sphinx alt",
-          "credit": "The Questioner of the Sphinx (variant/study; MeisterDrucke print ID 588177)",
-          "caption": "I think this was Vedder’s first attempt at the above painting and I like it a lot less. I don’t know, it just doesn't have any of the dreamlike qualities of the other one. It does still have the tasteful skull in the corner though."
-        },
-	{
-          "image": "2/A_Glimpse_into_Hell,_or_Fear.jpg",
-          "alt": "Fear",
-          "credit": "A Glimpse into Hell, or Fear, c. 1888–1898, oil on canvas, 40 × 52.4 cm (15 3/4 × 20 5/8 in.), The Art Institute of Chicago, George F. Harding Collection, 1982.776.",
-          "caption": "Even though Vedder lived in Rome, he was born in America and a lot of his work is currently in American Museums. I really want to see his stuff on display but I don't know when it'll actually go on display. Look at that lady on the right, that expression is so good."
-        }
-      ]
-    },
-    {
-      "pieces": [
-        {
           "image": "2/Fisherman_and_Mermaid.jpg",
           "alt": "Fisherman and Mermaid",
           "credit": "Fisherman and Mermaid (between 1888 and 1898), oil on canvas, 41 x 71.8 cm, Harvard Art Museum, Cambridge, MA.",
@@ -83,6 +43,40 @@
           "caption": ""
         }
       ]},
+      "pieces": [
+	{
+          "image": "2/Prayer_for_Death_in_the_Desert.jpg",
+          "alt": "Prayer for Death in the Desert",
+          "credit": "Prayer for Death in the Desert, ca. 1867, oil on canvas, 13 7/8 × 49 5/8 in. (35.2 × 126 cm), Brooklyn Museum, Gift of the American Academy of Arts and Letters, 55.40. Photo courtesy of Brooklyn Museum, via Wikimedia Commons.",
+          "caption": "Vedder’s work was a lot more intimidating to me <a href='1.html'>Chelmonski’s</a>. With Chelmonski it was obvious what the paintings were trying to present; “Look at how these people live” “see how the birds take off in the morning.” Meanwhile scrolling through Vedder’s work throws stuff like this at me. The characters are much more romantic, the images are much more dramatic, the emotions are much more extreme. Vedder’s Wikipedia says he is a “Symbolist” painter, which is a movement that apparently was a direct response to Realism (Chelmonski’s style). I guess it’s unsurprising I found switching between them so jarring."
+        },
+	{
+          "image": "2/The_Dead_Alchemist.jpg",
+          "alt": "The Dead Alchemist",
+          "credit": "The Dead Alchemist (c 1868), oil on panel, 36.6 × 51 cm, Brooklyn Museum, New York, NY. Photo courtesy of Brooklyn Museum, via Wikimedia Commons.",
+          "caption": "There’s crap all over his workshop, he’s slumped and defeated on the ground, his notebook is open like he fell asleep mid-work. He seems like someone ignored by the world. He is giving his life to this, but no one cares. Also things like that giant white wall next to a bunch of old instruments make me think he's been doing this a while but is being left behind.<br>I imagine Alchemists weren’t in high demand by the 19th century? Someone correct me on my <a href='../guestbook.html'>guestbook</a> if I’m wrong."
+        },
+	{
+          "image": "2/The_Questioner_of_the_Sphinx.gif",
+          "alt": "Questioner of the Sphinx",
+          "credit": "The Questioner of the Sphinx (1863), oil on canvas, 92 × 107 cm, Museum of Fine Arts Boston, Boston, MA. Wikimedia Commons.",
+          "caption": "What do you hear bud? What is inside there?<br>This piece doesn’t feel like real life: the color of the sky, the crumbling ruins, the sphinx perfectly at ground level, the stark shadow on its face. This feels like a dream space. Also until the day I die I’ll always appreciate a tasteful skull in the corner of a painting."
+        },
+	{
+          "image": "2/The_Questioner_of_the_Sphinx_-_(MeisterDrucke-588177).jpg",
+          "alt": "Questioner of the Sphinx alt",
+          "credit": "The Questioner of the Sphinx (variant/study; MeisterDrucke print ID 588177)",
+          "caption": "I think this was Vedder’s first attempt at the above painting and I like it a lot less. I don’t know, it just doesn't have any of the dreamlike qualities of the other one. It does still have the tasteful skull in the corner though."
+        },
+	{
+          "image": "2/A_Glimpse_into_Hell,_or_Fear.jpg",
+          "alt": "Fear",
+          "credit": "A Glimpse into Hell, or Fear, c. 1888–1898, oil on canvas, 40 × 52.4 cm (15 3/4 × 20 5/8 in.), The Art Institute of Chicago, George F. Harding Collection, 1982.776.",
+          "caption": "Even though Vedder lived in Rome, he was born in America and a lot of his work is currently in American Museums. I really want to see his stuff on display but I don't know when it'll actually go on display. Look at that lady on the right, that expression is so good."
+        }
+      ]
+    },
+    
 	{
       "pieces": [
         {
@@ -102,6 +96,12 @@
           "alt": "Return from Calvary",
           "credit": "Elihu Vedder (1836–1923), Return from Calvary (c 1867), oil on board, 34.9 x 50.4 cm, Private collection. The Athenaeum.",
           "caption": ""
+        },
+		{
+          "image": "../faith/star/vedder-star-of-bethlehem.jpg",
+          "alt": "Star of Bethlehem",
+          "credit": "Star of Bethlehem, 1879–80. Milwaukee Art Museum, Gift of Mrs. Montgomery Sears, M1925.2.",
+          "caption": "I mean come on look at that, this piece is so good. So much religious art focuses on clarify (Here is what happened and how). But this evokes nature reacting to Christ's Birth to me. This is the piece that made me look at all his other work."
         }
 	  ]
     },
