@@ -47,7 +47,10 @@ posts.sort(
 
 function renderGalleryFromJson(jsonFilePath) {
   const rawJson = fs.readFileSync(jsonFilePath, "utf8");
-  const data = JSON.parse(rawJson);
+  let data = JSON.parse(rawJson);
+  if (Array.isArray(data)) {
+    data = data[0] || {};
+  }
 
   let html = "";
 
@@ -101,16 +104,22 @@ function renderGalleryFromJson(jsonFilePath) {
 function hydrateJsonGalleries(html, htmlFilePath) {
   // Finds <div ... id="gallery" ... data-src="2/gallery.json"></div> (or similar)
   return html.replace(
-    /<div\b([^>]*\bdata-src=["']([^"']+\.json)["'][^>]*)>\s*<\/div>/gi,
+    /<div\b([^>]*\bdata-src=["']([^"']+\.json)["'][^>]*)>[\s\S]*?<\/div>/gi,
     (match, attrs, jsonRelPath) => {
       const htmlDir = path.dirname(htmlFilePath);
-      const resolvedJsonPath = path.join(htmlDir, jsonRelPath);
+      const candidates = [
+        path.join(htmlDir, jsonRelPath),
+        path.join(htmlDir, "art-dump", jsonRelPath),
+        jsonRelPath.replace(/^\/+/, "")
+      ];
+      const resolvedJsonPath = candidates.find(p => fs.existsSync(p));
 
       try {
-        if (fs.existsSync(resolvedJsonPath)) {
+        if (resolvedJsonPath) {
+          console.log(`Hydrating ${htmlFilePath} from ${resolvedJsonPath}`);
           return renderGalleryFromJson(resolvedJsonPath);
         } else {
-          console.warn(`Gallery JSON not found on disk: ${resolvedJsonPath}`);
+          console.warn(`Gallery JSON not found on disk for ${htmlFilePath}. Tried: ${candidates.join(", ")}`);
           return match;
         }
       } catch (err) {
@@ -167,7 +176,7 @@ function buildNormalItems(feedPosts) {
       return "";
     }
 
-    const cleanLink = post.link.replace(/^\/+/, "");
+    const cleanLink = post.link.replace(/^\/+/, "").trim();
     const postUrl = `${SITE_URL}/${cleanLink}`;
 
     let htmlContent = "";
