@@ -26,7 +26,105 @@ xmlns:content="http://purl.org/rss/1.0/modules/content/"
     </audio>
   </div>
 
-  <div class="gallery">
+  <h1>Elihu Vedder</h1>
+<p class="gallery-description">As with the <a href ='1.html'>last art dump</a>, this is not a systematic examination of the artist’s work, or even a list of his most notable work. This is just what stood out to me while looking through their oeuvre. (Yeah, the engineer knows what oeuvre means. I'm coming for you liberal arts majors.)</p>
+<div class="gallery">
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/Fisherman_and_Mermaid.jpg" alt="Fisherman and Mermaid">
+    <p class="credit">Fisherman and Mermaid (between 1888 and 1898), oil on canvas, 41 x 71.8 cm, Harvard Art Museum, Cambridge, MA.</p>
+    <p class="caption">No man don’t do it!<br>This boy being so young and the girl hanging off him like that really tells a story, and it's a sinister one. This may be based off a myth that I don't know? Either way though, things are not going to end well for our kid here.</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/lair-of-sea-serpent.jpg" alt="Lair of the Sea Serpent">
+    <p class="credit">Lair of the Sea Serpent, ca. 1899, oil on canvas, 12 × 30 in. (30.5 × 76.2 cm), The Metropolitan Museum of Art, Gift of Mrs. Harold G. Henderson, 1976, 1976.106.1 (CC0); and The Lair of the Sea Serpent (1864), oil on canvas, 54.6 × 93 cm (21.5 × 36.6 in.), Museum of Fine Arts, Boston, 84.283.</p>
+    <p class="caption">Here's one for anyone using public domain art in their RPGs. Look how dangerous this guy feels. I want to see this as the cover for an OSR module like Black Wurm of Brandonsford.</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/elihu-vedder--the-sorrowing-soul-between-doubt-and-faith.webp" alt="The Sorrowing Soul Between Doubt and Faith">
+    <p class="credit">The Sorrowing Soul Between Doubt and Faith. 1900 oil on canvas 41 x 53cm Scan from Cornell University</p>
+    <p class="caption">[insert commentary here about division between classical education and Christianity]</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/vedderrocsegg.jpeg" alt="">
+    <p class="credit">The Roc’s Egg. 1868 oil on canvas 7 1/2 x 16 1/8 in. Chrysler Museum of Art. Elihu Vedder (1836–1923), The Roc’s Egg (1868), oil on canvas, 19.1 x 41 cm, Chrysler Museum of Art, Norfolk, VA. The Athenaeum.</p>
+    <p class="caption">This egg is so menacing. There's only one tiny hole in it.</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/veddersphinxseashore.jpeg" alt="The Sphinx of the Seashore">
+    <p class="credit">Elihu Vedder (1836–1923), The Sphinx of the Seashore (1879), oil on canvas, 40.6 x 71.1 cm, Fine Arts Museums of San Francisco, de Young, San Francisco, CA. The Athenaeum.</p>
+  </div>
+  <hr>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/Prayer_for_Death_in_the_Desert.jpg" alt="Prayer for Death in the Desert">
+    <p class="credit">Prayer for Death in the Desert, ca. 1867, oil on canvas, 13 7/8 × 49 5/8 in. (35.2 × 126 cm), Brooklyn Museum, Gift of the American Academy of Arts and Letters, 55.40. Photo courtesy of Brooklyn Museum, via Wikimedia Commons.</p>
+    <p class="caption">Vedder’s work was a lot more intimidating to me <a href="https://ihaspinecone.github.io/art-dump/1.html">Chelmonski’s</a>. With Chelmonski it was obvious what the paintings were trying to present; “Look at how these people live” “see how the birds take off in the morning.” Meanwhile scrolling through Vedder’s work throws stuff like this at me. The characters are much more romantic, the images are much more dramatic, the emotions are much more extreme. Vedder’s Wikipedia says he is a “Symbolist” painter, which is a movement that apparently was a direct response to Realism (Chelmonski’s style). I guess it’s unsurprising I found switching between them so jarring.</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/The_Dead_Alchemist.jpg" alt="The Dead Alchemist">
+    <p class="credit">The Dead Alchemist (c 1868), oil on panel, 36.6 × 51 cm, Brooklyn Museum, New York, NY. Photo courtesy of Brooklyn Museum, via Wikimedia Commons.</p>
+    <p class="caption">There’s crap all over his workshop, he’s slumped and defeated on the ground, his notebook is open like he fell asleep mid-work. He seems like someone ignored by the world. He is giving his life to this, but no one cares. Also things like that giant white wall next to a bunch of old instruments make me think he's been doing this a while but is being left behind.<br>I imagine Alchemists weren’t in high demand by the 19th century? Someone correct me on my <a href="https://ihaspinecone.github.io/guestbook.html">guestbook</a> if I’m wrong.</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/The_Questioner_of_the_Sphinx.gif" alt="Questioner of the Sphinx">
+    <p class="credit">The Questioner of the Sphinx (1863), oil on canvas, 92 × 107 cm, Museum of Fine Arts Boston, Boston, MA. Wikimedia Commons.</p>
+    <p class="caption">What do you hear bud? What is inside there?<br>This piece doesn’t feel like real life: the color of the sky, the crumbling ruins, the sphinx perfectly at ground level, the stark shadow on its face. This feels like a dream space. Also until the day I die I’ll always appreciate a tasteful skull in the corner of a painting.</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/The_Questioner_of_the_Sphinx_-_(MeisterDrucke-588177).jpg" alt="Questioner of the Sphinx alt">
+    <p class="credit">The Questioner of the Sphinx (variant/study; MeisterDrucke print ID 588177)</p>
+    <p class="caption">I think this was Vedder’s first attempt at the above painting and I like it a lot less. I don’t know, it just doesn't have any of the dreamlike qualities of the other one. It does still have the tasteful skull in the corner though.</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/A_Glimpse_into_Hell,_or_Fear.jpg" alt="Fear">
+    <p class="credit">A Glimpse into Hell, or Fear, c. 1888–1898, oil on canvas, 40 × 52.4 cm (15 3/4 × 20 5/8 in.), The Art Institute of Chicago, George F. Harding Collection, 1982.776.</p>
+    <p class="caption">Even though Vedder lived in Rome, he was born in America and a lot of his work is currently in American Museums. I really want to see his stuff on display but I don't know when it'll actually go on display. Look at that lady on the right, that expression is so good.</p>
+  </div>
+  <hr>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/etruscan-girl-with-turtle.jpg" alt="Etruscan Girl with Turtle">
+    <p class="credit">“Etruscan Girl with Turtle” 1867. oil on canvas. 40.64 cm (16 in.) x 24.77 cm (9.75 in.). Scan from community.artauthority.net</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/Elihu_Vedder_-_The_Greek_Actors_Daughter_1875_-_(MeisterDrucke-833885).jpg" alt="The Greek Actors Daughter">
+    <p class="credit">The Greek Actor's Daughter, 1875 (oil on canvas; MeisterDrucke ID 833885; see also Greek Actor's Daughter (Smaller Version), 1874–75, oil, unlocated per Smithsonian Art Inventories Catalog, and Greek Actor's Daughter, charcoal drawing with white highlights, 43 15/16 × 19 7/16 in., Brooklyn Museum, 21.492).</p>
+    <p class="caption">Phone lock screen idea? It's fun that she's pretty but those masks are creepy.</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/Return-from-Calvary-Elihu-Vedder-oil-painting.jpeg" alt="Return from Calvary">
+    <p class="credit">Elihu Vedder (1836–1923), Return from Calvary (c 1867), oil on board, 34.9 x 50.4 cm, Private collection. The Athenaeum.</p>
+    <p class="caption">I believe this is supposed to be Peter denying Christ during the Crucifixion. Maybe the most obvious thing to point out is the shady figure on the right staring at the viewer like 'What about you? Do you know Jesus of Nazareth?' While there's things to ponder there what struck me was how Peter is seemingly alone in this. If he'd been grouped with the other disciples he might've avoided this question but he seemed to be isolating himself not just from Christ but from them as well.</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/faith/star/vedder-star-of-bethlehem.jpg" alt="Star of Bethlehem">
+    <p class="credit">Star of Bethlehem, 1879–80. Milwaukee Art Museum, Gift of Mrs. Montgomery Sears, M1925.2.</p>
+    <p class="caption">I mean come on look at that, this piece is so good. So much religious art focuses on clarify (Here is what happened and how). But this evokes nature reacting to Christ's Birth to me. This is the piece that made me look at all his other work.</p>
+  </div>
+  <hr>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/Waves_at_Palo.jpg" alt="The Waves at Palo">
+    <p class="credit">Waves at Palo [Lazio, Italy] (1874), oil on cardboard, 12 1/8 in x 16 7/8 in, High Museum of Art, Atlanta, Georgia.</p>
+    <p class="caption">Vedder painted a good number of landscapes and it was always nice to look at them for a while after his more 'in your face' pieces.</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/Tree-and-Graves-on-the-Way-to-Tel-El-Armano-Egypt.jpg" alt="Tree and Graves on the Way to Tel El Armano Egypt">
+    <p class="credit">Tree and Graves on the Way to Tel El Armano, Egypt, c. 1890, oil on panel/canvas, 12 1/4 × 15 3/4 in. (31.1 × 40 cm).</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/knights-signature.jpg" alt="The Knight&#39;s Signature">
+    <p class="credit">The Knight’s Signature. Oil on canvas 8 x 10 in. Scan from Bonhams.com</p>
+    <p class="caption">The way the knight signs the document is pressing the pommel of his dagger into it like a wax seal. It's so brutish. We like to romanticize knights but to me this evokes knights as barbaric warriors, men elevated to high stations but lacking any refinement. They literally charge at each other on horses with giant sticks for pete's sake!</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/Elihu_Vedder_Head_of_Medusa.jpg" alt="The Head of Medusa">
+    <p class="credit">Head of Medusa (1878), oil on canvas, 27.9 x 32.4 cm, Detroit Institute of Arts, Detroit, MI. Wikimedia Commons.</p>
+    <p class="caption">I think this title might be a joke? Like, typically when you see 'The Head of Medusa' in art it’s her being killed by Perseus or something. Her just sitting their pensively is kinda funny.<br>Strangely, I think this is the piece I’d most want to have on my wall as an art print. And it’s not just because it’s more boring. What is she looking at? What did the Medusa do day to day when she wasn’t being slain by heroes with shiny shields given to them by gods? I imagine it’s pretty lonely when you can’t look at anyone.<br>It took me a long time to notice her earring: it’s an Egyptian Eye of Horus. There’s actually quite a bit of Egyptian symbols in Vetter’s paintings (remember the questioner of the Sphinx?). Apparently he took some extensive trips into Egypt and painted a lot of what he saw.</p>
+  </div>
+  <div class="art-piece">
+    <img src="https://ihaspinecone.github.io/art-dump/2/SAAM-1978.108.40_2.jpg" alt="The Last Man">
+    <p class="credit">(Illustration for Rubáiyát of Omar Khayyám) The Last Man, 1883–1884, chalk, pencil, ink, and watercolor on paper, sheet 18 3/4 × 14 1/4 in. (47.6 × 36.3 cm), Smithsonian American Art Museum, Museum purchase and gift from Elizabeth W. Henderson in memory of her husband Francis Tracy Henderson, 1978.108.40</p>
+    <p class="caption">According to Wikipedia Vedder’s most famous work is 35 pieces he did for a translation of a Persian poem. You can find an upload of the book here. <a href="https://ihaspinecone.github.io/art-dump/rubaiyat.html">here</a><br>If you’re looking for a recommendation I’d say just flip to a random page and read a single stanza as a standalone poem. I think something is lost when you read them all together. Stanza 60 is one of my favorites.</p>
+  </div>
+  <hr>
 </div>
 
 
