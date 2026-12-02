@@ -3,7 +3,7 @@ const path = require("path");
 
 const SITE_URL = "https://ihaspinecone.github.io";
 const SITE_TITLE = "Pinecone Rodeo";
-const SITE_DESCRIPTION = "Is It Possible For a Man to Love Board Games and Jesus Christ?";
+const SITE_DESCRIPTION = "Is it possible for a man to love board games and Jesus Christ?";
 
 // Safely read and parse posts.json
 let posts = [];
