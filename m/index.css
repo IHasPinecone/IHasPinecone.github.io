@@ -131,10 +131,17 @@ h1.centertext {
   font-size: 0.9em;
 }
 
-
 #latestMusicReview {
   display: block;
   margin-bottom: 40px;
+}
+
+#latestMusicReview,
+#latestMusicReview:visited,
+#latestMusicReview:hover,
+#latestMusicReview:active {
+  color: inherit;
+  text-decoration: none;
 }
 
 .latest-music-title {
@@ -142,20 +149,15 @@ h1.centertext {
   margin-bottom: 4px;
 }
 
-.latest-music-title a,
-.latest-music-title a:visited,
-.latest-music-title a:hover,
-.latest-music-title a:active {
-  color: inherit;
-  text-decoration: none;
-}
-
-.latest-music-title a:hover {
-  text-decoration: underline;
-}
-
 .latest-music-review {
   font-size: 0.9em;
+}
+
+.latest-music-review a,
+.latest-music-review a:visited,
+.latest-music-review a:hover,
+.latest-music-review a:active {
+  color: inherit;
 }
 
         #recent-posts > div {
