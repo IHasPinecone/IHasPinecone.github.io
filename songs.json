@@ -1,10 +1,34 @@
 [
   {
-    "name": "",
-    "artist": "",
+    "name": "Demon Lover",
+    "artist": "Steeleye Span",
     "week": 1,
-    "review": "",
-    "lyric": "",
+    "review": "<a href='https://www.slipcue.com/music/international/celtic/artists/steeleye.html#:~:text=One%20of%20her%20best.%20Steeleye%20Span%20%22Hark!%2Cears%2C%20but%20also%20creative%20and%20challenging.%20Recommended!' target='_blank'>This guy</a> may not like this album, but I'm a sucker for sad songs and songs about demons and elves. I'm biased and I don't care.",
+    "lyric": "She set her foot upon the ship. No mariners could behold, the sails were of the shining silk, the masts of beaten gold.",
+    "score": 1
+  },
+  {
+    "name": "Cam ye o'er frae France",
+    "artist": "Steeleye Span",
+    "week": 1,
+    "review": "I love folk songs, and I also love electric guitar.",
+    "lyric": "Mony a sword and lance swings at Highland hurdie",
+    "score": 1
+  },
+  {
+    "name": "Dogs and Ferrets",
+    "artist": "Steeleye Span",
+    "week": 1,
+    "review": "This is high school choir coded; in a good way.",
+    "lyric": "I keep my dogs and I keep my ferrets, I have them in my keeping",
+    "score": 1
+  },
+  {
+    "name": "Alison Gross",
+    "artist": "Steeleye Span",
+    "week": 1,
+    "review": "You know the plot of Little Bunny Foo Foo? That's what this is, but it's got some bars.",
+    "lyric": "She showed me a shirt of the softest silk, well wrought with pearls abound the band, saying if you will be my lover so true, this goodly gift you shall command",
     "score": 1
   }
 ]
