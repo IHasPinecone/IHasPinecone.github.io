@@ -10,6 +10,29 @@ xmlns:content="http://purl.org/rss/1.0/modules/content/"
 
     
     <item>
+      <title><![CDATA[Music From Beyond is Live]]></title>
+      <link>https://ihaspinecone.github.io/songs.html</link>
+      <guid>https://ihaspinecone.github.io/songs.html</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <description><![CDATA[Record of songs I&#39;ve caught from among the stars.]]></description>
+      <content:encoded><![CDATA[
+  <div class="container">
+    
+
+    <div class="lore">
+      Radio waves bounce around space for a long time and sometimes they end up rebounding back to Earth. I've set up an antenna on my roof to catch these signals when they do. (I needed to use my signals degree for something) As something fun to do, I decided that for the 2027 liturgical year I would sit down every Sunday and listen back to what I caught that week, and record my thoughts here. Sometimes songs go through on a really long journey before returning back to Earth, so the songs are really old, and some are pretty new.
+    </div>
+
+    <div id="playlist-container">
+      <p style="text-align: center; color: #ffcc00; font-family: 'Courier New';">loading songs...</p>
+    </div>
+  </div>
+
+  
+]]></content:encoded>
+    </item>
+
+    <item>
       <title><![CDATA[Elihu Vedder]]></title>
       <link>https://ihaspinecone.github.io/art-dump/2.html</link>
       <guid>https://ihaspinecone.github.io/art-dump/2.html</guid>
