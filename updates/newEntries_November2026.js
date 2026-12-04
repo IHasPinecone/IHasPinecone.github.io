@@ -148,7 +148,7 @@ window.extraTables_November2026 = {
     "how to stay in touch",
     "tomorrow",
     "paperclips",
-    "Józef Chełmoński https://pinecone.rodeo/art-dump/1.html</a>",
+    "Józef Chełmoński https://pinecone.rodeo/art-dump/1.html",
     "flag football",
     "community outreach",
     "installing a big flaming pit",
