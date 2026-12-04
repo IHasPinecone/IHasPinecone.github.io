@@ -23,6 +23,9 @@
         <p class="asideTitle">Latest Update</p>
         <a id="latestUpdate" href="updates.html"></a>
 
+        <p class="asideTitle">Latest Music Review</p>
+        <a id="latestMusicReview"></a>
+
         <p class="asideTitle">Latest Book Review</p>
         <a id="latestBookReview"></a>
         
@@ -331,6 +334,30 @@ document.getElementById("themeSelect").addEventListener("change", e => {
 });
 
 applyTheme("1");
+</script>
+
+<script>
+async function populateLatestMusicReview() {
+  const response = await fetch("songs.json");
+  const songs = await response.json();
+  const el = document.getElementById("latestMusicReview");
+  if (!el || !Array.isArray(songs)) return;
+
+  const validSongs = songs.filter(s => s && s.name && s.name.trim() !== "");
+  if (validSongs.length === 0) return;
+
+  const maxWeek = Math.max(...validSongs.map(s => Number(s.week) || 0));
+  const latest = validSongs.find(s => (Number(s.week) || 0) === maxWeek);
+
+  if (latest) {
+    el.href = `songs.html?week=${encodeURIComponent(latest.week || 1)}`;
+    el.innerHTML = `
+      <div class="latest-music-title"><strong>${latest.name} by ${latest.artist}</strong></div>
+      <div class="latest-music-review">${latest.review || ""}</div>
+    `;
+  }
+}
+window.addEventListener("DOMContentLoaded", populateLatestMusicReview);
 </script>
   
   </body>
