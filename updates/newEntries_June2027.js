@@ -56,9 +56,9 @@ window.extraTables_June2027 = {
     "WALUIGI",
     "WALUIGI",
     "WALUIGI"
-    ]
-
-  window.extraCases_June2027 = [
-    { text: "Lost a bet about (topic)" }
   ]
-}
+};
+
+window.extraCases_June2027 = [
+  { text: "Lost a bet about (topic)" }
+];
