@@ -350,9 +350,9 @@ async function populateLatestMusicReview() {
   const latest = validSongs.find(s => (Number(s.week) || 0) === maxWeek);
 
   if (latest) {
-    const weekUrl = `songs.html?week=${encodeURIComponent(latest.week || 1)}`;
+    el.href = `songs.html?week=${encodeURIComponent(latest.week || 1)}`;
     el.innerHTML = `
-      <div class="latest-music-title"><a href="${weekUrl}">${latest.name} by ${latest.artist}</a></div>
+      <div class="latest-music-title"><strong>${latest.name} by ${latest.artist}</strong></div>
       <div class="latest-music-review">${latest.review || ""}</div>
     `;
   }
