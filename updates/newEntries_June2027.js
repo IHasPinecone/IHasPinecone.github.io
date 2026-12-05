@@ -60,5 +60,6 @@ window.extraTables_June2027 = {
 };
 
 window.extraCases_June2027 = [
-  { text: "Lost a bet about (topic)" }
+  { text: "Lost a bet about (topic)" },
+  { text: "Met a guy who loved (topic) way too much."}
 ];
