@@ -1,5 +1,69 @@
 [
   {
+    "name": "Loverman",
+    "artist": "Nick Cave & The Bad Seeds",
+    "week": 2,
+    "review": "6 minutes, Really? This song fully resets every verse and gives the whole thing no momentum.",
+    "lyric": "There's a devil waiting outside your door (How much longer)",
+    "score": 0
+  },
+  {
+    "name": "Red Right Hand",
+    "artist": "Nick Cave & The Bad Seeds",
+    "week": 2,
+    "review": "This man lives deep in the slums, but possess a supernatural aura, and can give you whatever you want: power, property, anything. But he will haunt your dreams with his red right hand. Eventually we learn what's in his red right hand: green stacks of paper. This is what I want out of a 6 minute song. There's even a little jam session toward the end.<br>Update: I've been informed this song is in Peaky Blinders.",
+    "lyric": "Past the square, past the bridge, past the mills, past the stacks. On a gathering storm comes a tall handsome man in a dusty black coat with a red right hand",
+    "score": 1
+  },
+  {
+    "name": "Hallelujah",
+    "artist": "Nick Cave & The Bad Seeds",
+    "week": 2,
+    "review": "What an ominous song where nothing really happens. A sick/old man sends his nurse home early and goes on an adventure. A young woman lets him into her home then he realizes his nurse was keeping him safe to he returns home. It feels like the narrator really needs to go out into the world, but he is in real danger when he leaves. But looking back at the lyrics he was never in danger.",
+    "lyric": "Why don't you come in here, you look soaked to the skin.",
+    "score": 1
+  },
+  {
+    "name": "The Mercy Seat",
+    "artist": "Nick Cave & The Bad Seeds",
+    "week": 2,
+    "review": "Songs that mostly just repeat a simple verse over and over are super hit or miss for me. Maybe more listens will have this grow on me like David Bowie's I'm Afraid of Americans.",
+    "lyric": "I'm done with all this measuring of proof, of 'an eye for an eye, and a tooth for a tooth', the mercy seat is waiting.",
+    "score": 0
+  },
+  {
+    "name": "Up Jumped the Devil",
+    "artist": "Nick Cave & The Bad Seeds",
+    "week": 2,
+    "review": "This song could not exist without America. The sound, the lyrics, the atmosphere, this song just screams Americana, which is funny because apparently Nick Cave is Australian.",
+    "lyric": "Who's that dancing on the jailhouse roof, stamping on the ramping with a cloven hoof",
+    "score": 1
+  },
+  {
+    "name": "City of Refuge",
+    "artist": "Nick Cave and the Bad Seeds",
+    "week": 2,
+    "review": "This may be the most trite take of all time, but Nick Cave's early music seems very grotty.",
+    "lyric": "The gutters will run with blood, they will run with blood",
+    "score": 0
+  },
+  {
+    "name": "Get Ready for Love",
+    "artist": "Nick Cave and the Bad Seeds",
+    "week": 2,
+    "review": "There's a long history of artists becoming almost Christian. I could see this song being played unironically in some churches. Not mine, but ya know.",
+    "lyric": "I've searched the seven seas and I've looked under the carpet, and browsed through the brochures that govern the skies. Then I was just hanging around doing nothing and looked up to see his face burned in the retina of your eyes.",
+    "score": 1
+  },
+  {
+    "name": "Carry Me",
+    "artist": "Nick Cave and the Bad Seeds",
+    "week": 2,
+    "review": "Man I was really hoping to like more of this guy's music than I did. This wasn't my experience but this must be what normal people think after listening The Mollusk when they'd only heard Ocean Man beforehand. (you know, from SpongeBob).",
+    "lyric": "This ancient wound, this catacomb, beneath the whited snow",
+    "score": 0
+  },
+  {
     "name": "Demon Lover",
     "artist": "Steeleye Span",
     "week": 1,
