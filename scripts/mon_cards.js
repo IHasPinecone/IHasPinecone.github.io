@@ -1,15 +1,15 @@
 /**
- * scripts/generate_cards.js
+ * scripts/mon_cards.js
  *
  * Client-side generator for Gen 1 Pokémon Game Boy-style cards.
- * - Reads pokemon/pokemon.xlsx (or an uploaded .xlsx file) using SheetJS.
- * - Loads sprite art from pokemon/art/Spr_1b_XXX.png (1.5x taller art box, crisp pixel scaling).
- * - Renders each card in a mustard-yellow GBA palette with all-caps pixel font.
- * - Places Pokéball to the left of the Strength value (no "STR" label).
+ * - Reads pokemon.xlsx (or an uploaded .xlsx file) using SheetJS.
+ * - Loads sprite art from art/Spr_1b_XXX.png (crisp pixel scaling).
+ * - Renders each card in a mustard-yellow GBA palette with all-caps pixel font (2x+ larger text).
+ * - Places Pokéball to the left of the Strength value (hidden if Ball is empty).
  * - Colors and boxes each Pokémon Type and Weakness type with its Gen 1 type color.
  * - Greys out HMs that are only learned upon evolution.
  * - Aligns HMs + Action to the top below art; Bonds + Weaknesses + Evolution Track to the bottom.
- * - Arranges cards into grids at most 10 wide x 7 tall (70 cards/sheet) and exports JPGs.
+ * - Arranges cards into grids at most 10 wide x 7 tall (69 cards/sheet) and exports JPGs.
  */
 (function () {
   "use strict";
@@ -18,7 +18,7 @@
   const ART_DIR = "art";
   const MAX_COLS = 10;
   const MAX_ROWS = 7;
-  const CARDS_PER_SHEET = MAX_COLS * MAX_ROWS;
+  const CARDS_PER_SHEET = 69;
 
   // High-res card dimensions (px)
   const CARD_W = 800;
@@ -269,12 +269,12 @@
   }
 
   function drawTypeBadges(ctx, types, startX, startY, maxTotalW, fontFamily) {
-    let fontSize = 32;
-    const padX = 12;
-    const padY = 10;
+    let fontSize = 56;
+    const padX = 14;
+    const padY = 12;
     const gap = 12;
 
-    while (fontSize > 20) {
+    while (fontSize > 26) {
       ctx.font = `${fontSize}px ${fontFamily}`;
       const totalW =
         types.reduce((sum, t) => sum + ctx.measureText(t).width + padX * 2, 0) +
@@ -310,9 +310,9 @@
 
   // Compute wrapped rows of weakness type badges so we can measure height for bottom alignment
   function layoutWeaknessBadges(ctx, weaknesses, startX, maxTotalW, fontFamily) {
-    const fontSize = 18;
+    const fontSize = 36;
     const padX = 10;
-    const padY = 7;
+    const padY = 8;
     const gapX = 10;
     const gapY = 10;
     const boxH = fontSize + padY * 2;
@@ -364,7 +364,7 @@
 
             ctx.fillStyle = style.fg;
             ctx.textBaseline = "middle";
-            ctx.fillText(item.label, x + padX, y + item.boxH / 2 + 1);
+            ctx.fillText(item.label, x + padX, y + item.boxH / 2 + 2);
             x += item.boxW + gapX;
           }
           y += boxH + gapY;
@@ -389,37 +389,40 @@
     ctx.strokeStyle = BORDER_COLOR;
     ctx.strokeRect(5, 5, CARD_W - 10, CARD_H - 10);
 
-    const padX = 32;
+    const padX = 24;
     const contentW = CARD_W - padX * 2;
-    const rightColW = 210;
 
-    // Top-left: Name (2x larger)
+    // Top-right: Strength (even larger than 2x: 120px) + optional Pokéball to the left
     ctx.fillStyle = TEXT_COLOR;
     ctx.textBaseline = "top";
-    ctx.font = `36px ${fontFamily}`;
-    ctx.fillText(pokemon.name, padX, 30, contentW - rightColW - 16);
-
-    // Top-left: Types with colored boxes (4x larger)
-    drawTypeBadges(ctx, pokemon.types, padX, 86, contentW - rightColW - 16, fontFamily);
-
-    // Top-right: Pokéball to the left of Strength value (no "STR" label)
-    ctx.fillStyle = TEXT_COLOR;
-    ctx.font = `52px ${fontFamily}`;
+    ctx.font = `120px ${fontFamily}`;
     const strNumW = ctx.measureText(pokemon.strength).width;
     const strX = CARD_W - padX - strNumW;
-    const strY = 34;
+    const strY = 26;
     ctx.fillText(pokemon.strength, strX, strY);
 
-    const ballR = 28;
-    const ballCx = strX - 18 - ballR;
-    const ballCy = strY + 24;
-    drawPokeball(ctx, ballCx, ballCy, ballR, pokemon.ball);
+    let rightReserve = strNumW + 20;
+    if (pokemon.ball) {
+      const ballR = 34;
+      const ballCx = strX - 16 - ballR;
+      const ballCy = strY + 58;
+      drawPokeball(ctx, ballCx, ballCy, ballR, pokemon.ball);
+      rightReserve += ballR * 2 + 22;
+    }
 
-    // Middle: [ART] box (1.5x taller: 390px)
+    // Top-left: Name (2x larger: 72px) & Type badges (2x larger: up to 56px)
+    const leftMaxW = Math.max(260, contentW - rightReserve);
+    ctx.fillStyle = TEXT_COLOR;
+    ctx.font = `72px ${fontFamily}`;
+    ctx.fillText(pokemon.name, padX, 24, leftMaxW);
+
+    drawTypeBadges(ctx, pokemon.types, padX, 112, leftMaxW, fontFamily);
+
+    // Middle: [ART] box
     const artX = padX;
-    const artY = 165;
+    const artY = 200;
     const artW = contentW;
-    const artH = 390;
+    const artH = 340;
     ctx.fillStyle = ART_BG;
     ctx.fillRect(artX, artY, artW, artH);
     ctx.lineWidth = 5;
@@ -427,7 +430,7 @@
     ctx.strokeRect(artX, artY, artW, artH);
 
     if (artImage) {
-      const innerPad = 14;
+      const innerPad = 12;
       const availW = artW - innerPad * 2;
       const availH = artH - innerPad * 2;
       const scale = Math.min(availW / artImage.width, availH / artImage.height);
@@ -442,16 +445,16 @@
       ctx.restore();
     } else {
       ctx.fillStyle = TEXT_COLOR;
-      ctx.font = `28px ${fontFamily}`;
+      ctx.font = `56px ${fontFamily}`;
       const artText = "[ART]";
       const artTW = ctx.measureText(artText).width;
-      ctx.fillText(artText, artX + (artW - artTW) / 2, artY + artH / 2 - 14);
+      ctx.fillText(artText, artX + (artW - artTW) / 2, artY + artH / 2 - 28);
     }
 
-    // ── Top-aligned stats below art: HMs and ACTION ──
-    let topY = artY + artH + 22;
-    const lineH = 32;
-    ctx.font = `22px ${fontFamily}`;
+    // ── Top-aligned stats below art: HMs and ACTION (2x larger: 44px) ──
+    let topY = artY + artH + 20;
+    const lineH = 52;
+    ctx.font = `44px ${fontFamily}`;
 
     // HMs (own HMs in black, future evolution HMs in grey)
     const descendants = getFutureDescendants(pokemon, byName);
@@ -466,9 +469,9 @@
     }
 
     ctx.fillStyle = TEXT_COLOR;
-    const hmPrefix = "HMS: ";
+    const hmPrefix = "HMS:";
     ctx.fillText(hmPrefix, padX, topY);
-    let hmX = padX + ctx.measureText(hmPrefix).width;
+    let hmX = padX + ctx.measureText(hmPrefix).width + 8;
 
     const allHmTokens = [
       ...pokemon.hms.map((h) => ({ label: h, future: false })),
@@ -479,7 +482,7 @@
       ctx.fillText("NONE", hmX, topY);
     } else {
       allHmTokens.forEach((item, idx) => {
-        const suffix = idx < allHmTokens.length - 1 ? ", " : "";
+        const suffix = idx < allHmTokens.length - 1 ? "," : "";
         const tokenW = ctx.measureText(item.label + suffix).width;
         if (hmX + tokenW > CARD_W - padX) {
           topY += lineH;
@@ -491,38 +494,38 @@
         if (suffix) {
           ctx.fillStyle = TEXT_COLOR;
           ctx.fillText(suffix, hmX, topY);
-          hmX += ctx.measureText(suffix).width;
+          hmX += ctx.measureText(suffix).width + 6;
         }
       });
     }
-    topY += lineH + 12;
+    topY += lineH + 10;
 
     // ACTION
     ctx.fillStyle = TEXT_COLOR;
-    ctx.fillText(`ACTION: ${pokemon.action}`, padX, topY, contentW);
+    ctx.fillText(`ACTION:${pokemon.action}`, padX, topY, contentW);
 
     // ── Bottom-aligned stats: BONDS, WEAK (boxed), EVOLUTION TRACK ──
-    let bottomCursor = CARD_H - 26;
+    let bottomCursor = CARD_H - 20;
 
-    // 1. Evolution Track (only if Pokemon can evolve further)
+    // 1. Evolution Track (2x larger: 36px; only if Pokemon can evolve further)
     const evoTrack = getEvolutionTrackText(pokemon, byName);
     if (evoTrack) {
-      ctx.font = `18px ${fontFamily}`;
+      ctx.font = `36px ${fontFamily}`;
       const evoLines = wrapText(ctx, evoTrack, contentW);
-      const evoLineH = 26;
+      const evoLineH = 44;
       const evoBlockH = evoLines.length * evoLineH;
       bottomCursor -= evoBlockH;
       ctx.fillStyle = TEXT_COLOR;
       evoLines.forEach((line, i) => {
-        ctx.fillText(line, padX, bottomCursor + i * evoLineH);
+        ctx.fillText(line, padX, bottomCursor + i * evoLineH, contentW);
       });
-      bottomCursor -= 14;
+      bottomCursor -= 12;
     }
 
-    // 2. Weaknesses (colored boxes)
-    ctx.font = `22px ${fontFamily}`;
-    const weakLabel = "WEAK: ";
-    const weakLabelW = ctx.measureText(weakLabel).width;
+    // 2. Weaknesses (2x larger: 44px label + 36px colored boxes)
+    ctx.font = `44px ${fontFamily}`;
+    const weakLabel = "WEAK:";
+    const weakLabelW = ctx.measureText(weakLabel).width + 10;
     const weakLayout = layoutWeaknessBadges(
       ctx,
       pokemon.weaknesses,
@@ -532,20 +535,20 @@
     );
     bottomCursor -= weakLayout.totalH;
     ctx.fillStyle = TEXT_COLOR;
-    ctx.font = `22px ${fontFamily}`;
-    ctx.fillText(weakLabel, padX, bottomCursor + 6);
+    ctx.font = `44px ${fontFamily}`;
+    ctx.fillText(weakLabel, padX, bottomCursor + 4);
     weakLayout.draw(bottomCursor);
-    bottomCursor -= 16;
+    bottomCursor -= 14;
 
-    // 3. Bonds
-    ctx.font = `22px ${fontFamily}`;
-    const bondsStr = pokemon.bonds.length > 0 ? pokemon.bonds.join(", ") : "NONE";
-    const bondLines = wrapText(ctx, `BONDS: ${bondsStr}`, contentW).slice(0, 2);
+    // 3. Bonds (2x larger: 44px)
+    ctx.font = `44px ${fontFamily}`;
+    const bondsStr = pokemon.bonds.length > 0 ? pokemon.bonds.join(",") : "NONE";
+    const bondLines = wrapText(ctx, `BONDS:${bondsStr}`, contentW).slice(0, 2);
     const bondBlockH = bondLines.length * lineH;
     bottomCursor -= bondBlockH;
     ctx.fillStyle = TEXT_COLOR;
     bondLines.forEach((line, i) => {
-      ctx.fillText(line, padX, bottomCursor + i * lineH);
+      ctx.fillText(line, padX, bottomCursor + i * lineH, contentW);
     });
 
     return canvas;
