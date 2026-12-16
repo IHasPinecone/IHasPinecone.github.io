@@ -2,7 +2,7 @@
  * scripts/generate_cards.js
  *
  * Client-side generator for Gen 1 Pokémon Game Boy-style cards.
- * - Reads pokemon/pokemon.xlsx (or an uploaded .xlsx file) using SheetJS.
+ * - Reads bg/pokemon/pokemon.xlsx (or an uploaded .xlsx file) using SheetJS.
  * - Renders each card in a mustard-yellow GBA palette with all-caps pixel font.
  * - Greys out HMs that are only learned upon evolution.
  * - Auto-populates the evolution track at the bottom using chain strengths & requirements.
@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const EXCEL_URL = "pokemon/pokemon.xlsx";
+  const EXCEL_URL = "bg/pokemon/pokemon.xlsx";
   const MAX_COLS = 10;
   const MAX_ROWS = 7;
   const CARDS_PER_SHEET = MAX_COLS * MAX_ROWS;
