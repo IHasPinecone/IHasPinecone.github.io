@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const EXCEL_URL = "bg/pokemon/pokemon.xlsx";
+  const EXCEL_URL = "pokemon.xlsx";
   const MAX_COLS = 10;
   const MAX_ROWS = 7;
   const CARDS_PER_SHEET = MAX_COLS * MAX_ROWS;
