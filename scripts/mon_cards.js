@@ -8,7 +8,7 @@
  * - Renders all text in all-caps pixel font (2x+ larger; Strength 120px).
  * - Places Pokéball to the left of Strength (hidden if Ball is empty).
  * - Colors and boxes each Type & Weakness (including EVIL = maroon/white).
- * - Draws grey boxes around future-evolution HMs and "WHEN I EVOLVE: [ABILITY]" when base has no ability.
+ * - Draws grey boxes around future-evolution HMs and "FUTURE: [ABILITY]" (up to 3 lines) when base has no ability.
  * - Copies Bonds forward from the first (base) evolution.
  * - Arranges cards on a black background grid (max 10x7, 69 cards/sheet) and exports JPGs.
  */
@@ -458,7 +458,7 @@
     const artX = padX;
     const artY = 200;
     const artW = contentW;
-    const artH = 340;
+    const artH = 320;
     ctx.fillStyle = artBg;
     ctx.fillRect(artX, artY, artW, artH);
     ctx.lineWidth = 5;
@@ -552,10 +552,10 @@
     }
     topY += lineH + 14;
 
-    // Ability (no "ACTION:" prefix; if blank, check future evolutions for "WHEN I EVOLVE: [ABILITY]" in a grey box)
+    // Ability (3 lines max; if blank, check future evolutions for "FUTURE: [ABILITY]" in a 3-line-tall grey box)
     if (pokemon.action) {
       ctx.fillStyle = TEXT_COLOR;
-      const actLines = wrapText(ctx, pokemon.action, contentW).slice(0, 2);
+      const actLines = wrapText(ctx, pokemon.action, contentW).slice(0, 3);
       actLines.forEach((line) => {
         ctx.fillText(line, padX, topY, contentW);
         topY += lineH;
@@ -563,11 +563,11 @@
     } else {
       const futureWithAction = descendants.find((d) => Boolean(d.action));
       if (futureWithAction) {
-        const evoAbilityText = `WHEN I EVOLVE: ${futureWithAction.action}`;
+        const evoAbilityText = `FUTURE: ${futureWithAction.action}`;
         const boxPadX = 12;
         const boxPadY = 10;
-        const evoLines = wrapText(ctx, evoAbilityText, contentW - boxPadX * 2).slice(0, 2);
-        const boxH = evoLines.length * lineH + boxPadY * 2 - 8;
+        const evoLines = wrapText(ctx, evoAbilityText, contentW - boxPadX * 2).slice(0, 3);
+        const boxH = 3 * lineH + boxPadY * 2 - 8;
 
         ctx.fillStyle = FUTURE_BOX_BG;
         ctx.fillRect(padX, topY - 4, contentW, boxH);
