@@ -8,8 +8,10 @@
  * - Renders all text in all-caps pixel font (2x+ larger; Strength 120px).
  * - Places Pokéball to the left of Strength (hidden if Ball is empty).
  * - Colors and boxes each Type & Weakness (including EVIL = maroon/white).
+ * - Omits the HMS line completely when a Pokémon and its evolutions have no HMs.
  * - Draws grey boxes around future-evolution HMs and "FUTURE: [ABILITY]" (up to 3 lines) when base has no ability.
  * - Copies Bonds forward from the first (base) evolution.
+ * - Forward-only Evolution Track (72px, excludes current Pokémon's name, prefixes numeric requirements with "+").
  * - Arranges cards on a black background grid (max 10x7, 69 cards/sheet) and exports JPGs.
  */
 (function () {
@@ -118,6 +120,14 @@
     return String(Math.min(Math.max(num, 0), 99));
   }
 
+  function formatEvoReq(req) {
+    const s = cleanStr(req);
+    if (!s) return "[?]";
+    // Prefix bare numeric evolution requirements with "+"
+    const formatted = /^\d+(\.\d+)?$/.test(s) ? `+${s}` : s;
+    return `[${formatted}]`;
+  }
+
   function parseDexInfo(dex) {
     const s = cleanStr(dex);
     if (!s) return { isShiny: false, artPath: null };
@@ -213,18 +223,18 @@
     return descendants;
   }
 
-  // Forward-only evolution track; returns "" if Pokemon cannot evolve further
+  // Forward-only evolution track excluding the current Pokémon's name; "" if fully evolved
   function getEvolutionTrackText(pokemon, byName) {
     if (pokemon.evolvesIntoList.length === 0) {
       return "";
     }
 
-    const parts = [`${pokemon.name}(${pokemon.strength})`];
+    const parts = [];
     let curr = pokemon;
     const visited = new Set([curr.name]);
 
     while (curr && curr.evolvesIntoList.length > 0) {
-      const req = curr.howItEvolves ? `[${curr.howItEvolves}]` : "[?]";
+      const req = formatEvoReq(curr.howItEvolves);
       if (curr.evolvesIntoList.length > 1) {
         const branches = curr.evolvesIntoList
           .map((n) => {
@@ -232,7 +242,7 @@
             return target ? `${target.name}(${target.strength})` : n;
           })
           .join("/");
-        parts.push(`-${req}-> ${branches}`);
+        parts.push(`${req}-> ${branches}`);
         break;
       } else {
         const nextName = curr.evolvesIntoList[0];
@@ -240,10 +250,10 @@
         visited.add(nextName);
         const nextPoke = byName.get(nextName);
         if (!nextPoke) {
-          parts.push(`-${req}-> ${nextName}`);
+          parts.push(`${req}-> ${nextName}`);
           break;
         }
-        parts.push(`-${req}-> ${nextPoke.name}(${nextPoke.strength})`);
+        parts.push(`${req}-> ${nextPoke.name}(${nextPoke.strength})`);
         curr = nextPoke;
       }
     }
@@ -487,7 +497,7 @@
       ctx.fillText(artText, artX + (artW - artTW) / 2, artY + artH / 2 - 28);
     }
 
-    // ── Top-aligned stats below art: HMs and Ability ──
+    // ── Top-aligned stats below art: HMs (only if any exist) and Ability ──
     let topY = artY + artH + 20;
     const lineH = 54;
     ctx.font = `44px ${fontFamily}`;
@@ -503,19 +513,17 @@
       }
     }
 
-    ctx.fillStyle = TEXT_COLOR;
-    const hmPrefix = "HMS:";
-    ctx.fillText(hmPrefix, padX, topY);
-    let hmX = padX + ctx.measureText(hmPrefix).width + 10;
-
     const allHmTokens = [
       ...pokemon.hms.map((h) => ({ label: h, future: false })),
       ...futureHms.map((h) => ({ label: h, future: true })),
     ];
 
-    if (allHmTokens.length === 0) {
-      ctx.fillText("NONE", hmX, topY);
-    } else {
+    if (allHmTokens.length > 0) {
+      ctx.fillStyle = TEXT_COLOR;
+      const hmPrefix = "HMS:";
+      ctx.fillText(hmPrefix, padX, topY);
+      let hmX = padX + ctx.measureText(hmPrefix).width + 10;
+
       allHmTokens.forEach((item, idx) => {
         const hasMore = idx < allHmTokens.length - 1;
         const boxPadX = item.future ? 8 : 0;
@@ -549,8 +557,8 @@
           hmX += commaW;
         }
       });
+      topY += lineH + 14;
     }
-    topY += lineH + 14;
 
     // Ability (3 lines max; if blank, check future evolutions for "FUTURE: [ABILITY]" in a 3-line-tall grey box)
     if (pokemon.action) {
@@ -585,19 +593,19 @@
     // ── Bottom-aligned stats: BONDS (from first evolution), WEAK (boxed), EVOLUTION TRACK ──
     let bottomCursor = CARD_H - 20;
 
-    // 1. Evolution Track (36px; only if Pokemon can evolve further)
+    // 1. Evolution Track (twice as big: 72px; excludes current Pokémon's name; omitted if fully evolved)
     const evoTrack = getEvolutionTrackText(pokemon, byName);
     if (evoTrack) {
-      ctx.font = `36px ${fontFamily}`;
+      ctx.font = `72px ${fontFamily}`;
       const evoLines = wrapText(ctx, evoTrack, contentW);
-      const evoLineH = 44;
+      const evoLineH = 78;
       const evoBlockH = evoLines.length * evoLineH;
       bottomCursor -= evoBlockH;
       ctx.fillStyle = TEXT_COLOR;
       evoLines.forEach((line, i) => {
         ctx.fillText(line, padX, bottomCursor + i * evoLineH, contentW);
       });
-      bottomCursor -= 12;
+      bottomCursor -= 14;
     }
 
     // 2. Weaknesses (44px label + 36px colored boxes)
