@@ -3,13 +3,14 @@
  *
  * Client-side generator for Gen 1 Pokémon Game Boy-style cards.
  * - Reads pokemon.xlsx (or an uploaded .xlsx file) using SheetJS.
- * - Loads sprite art from art/Spr_1b_XXX.png (crisp pixel scaling).
- * - Renders each card in a mustard-yellow GBA palette with all-caps pixel font (2x+ larger text).
- * - Places Pokéball to the left of the Strength value (hidden if Ball is empty).
- * - Colors and boxes each Pokémon Type and Weakness type with its Gen 1 type color.
- * - Greys out HMs that are only learned upon evolution.
- * - Aligns HMs + Action to the top below art; Bonds + Weaknesses + Evolution Track to the bottom.
- * - Arranges cards into grids at most 10 wide x 7 tall (69 cards/sheet) and exports JPGs.
+ * - Loads sprite art from art/Spr_1b_XXX.png (supports numeric Dex # and S1, S2... shinies).
+ * - Uses mustard yellow background for normal Pokémon and lighter tan for Shiny (S1, S2...) Pokémon.
+ * - Renders all text in all-caps pixel font (2x+ larger; Strength 120px).
+ * - Places Pokéball to the left of Strength (hidden if Ball is empty).
+ * - Colors and boxes each Type & Weakness (including EVIL = maroon/white).
+ * - Draws grey boxes around future-evolution HMs and "WHEN I EVOLVE: [ABILITY]" when base has no ability.
+ * - Copies Bonds forward from the first (base) evolution.
+ * - Arranges cards on a black background grid (max 10x7, 69 cards/sheet) and exports JPGs.
  */
 (function () {
   "use strict";
@@ -25,12 +26,15 @@
   const CARD_H = 1120;
   const GRID_PAD = 20;
 
-  // GBA Mustard Yellow Palette
-  const BG_COLOR = "#E0B038";
-  const ART_BG = "#D09E28";
+  // Card Palettes
+  const NORMAL_BG = "#E0B038";
+  const NORMAL_ART_BG = "#D09E28";
+  const SHINY_BG = "#E8D4A2";
+  const SHINY_ART_BG = "#D6C08A";
+
   const BORDER_COLOR = "#111111";
   const TEXT_COLOR = "#111111";
-  const GREYED_HM_COLOR = "#7A6530";
+  const FUTURE_BOX_BG = "#B5B5B5";
 
   const BALL_COLORS = {
     BASIC: "#E3350D",
@@ -38,7 +42,7 @@
     ULTRA: "#F2C94C",
   };
 
-  // Gen 1 Type Colors (background + high-contrast text)
+  // Gen 1 Type Colors + EVIL (background + high-contrast text)
   const TYPE_STYLES = {
     NORMAL:   { bg: "#A8A77A", fg: "#111111" },
     FIRE:     { bg: "#EE8130", fg: "#FFFFFF" },
@@ -55,6 +59,7 @@
     ROCK:     { bg: "#B6A136", fg: "#111111" },
     GHOST:    { bg: "#735797", fg: "#FFFFFF" },
     DRAGON:   { bg: "#6F35FC", fg: "#FFFFFF" },
+    EVIL:     { bg: "#800000", fg: "#FFFFFF" },
   };
 
   function loadScript(src) {
@@ -113,15 +118,23 @@
     return String(Math.min(Math.max(num, 0), 99));
   }
 
-  function getArtPath(dex) {
-    const num = parseInt(dex, 10);
-    if (Number.isNaN(num) || num <= 0) return null;
+  function parseDexInfo(dex) {
+    const s = cleanStr(dex);
+    if (!s) return { isShiny: false, artPath: null };
+    if (s.startsWith("S")) {
+      return { isShiny: true, artPath: `${ART_DIR}/Spr_1b_${s}.png` };
+    }
+    const num = parseInt(s, 10);
+    if (Number.isNaN(num) || num <= 0) {
+      return { isShiny: false, artPath: null };
+    }
     const padded = String(num).padStart(3, "0");
-    return `${ART_DIR}/Spr_1b_${padded}.png`;
+    return { isShiny: false, artPath: `${ART_DIR}/Spr_1b_${padded}.png` };
   }
 
   function buildPokemonIndex(rows) {
     const byName = new Map();
+    const preEvoOf = new Map();
 
     const list = rows.map((r) => {
       const name = cleanStr(r["Name"]);
@@ -131,15 +144,17 @@
         : [];
 
       const dex = r["Dex #"] ?? "";
+      const { isShiny, artPath } = parseDexInfo(dex);
       const entry = {
         dex,
-        artPath: getArtPath(dex),
+        isShiny,
+        artPath,
         name,
         types: splitList(cleanStr(r["Type"])),
         strength: formatStrength(r["Strength"]),
         ball: cleanStr(r["Ball"]),
         hms: splitList(cleanStr(r["HMs"])),
-        action: cleanStr(r["Action"]) || "--",
+        action: cleanStr(r["Action"]),
         bonds: [cleanStr(r["Bond 1"]), cleanStr(r["Bond 2"]), cleanStr(r["Bond 3"])].filter(Boolean),
         weaknesses: splitList(cleanStr(r["Weaknesses"])),
         evolvesIntoRaw,
@@ -156,7 +171,27 @@
       return entry;
     });
 
-    return { list, byName };
+    for (const p of list) {
+      for (const nextName of p.evolvesIntoList) {
+        if (!preEvoOf.has(nextName)) {
+          preEvoOf.set(nextName, p.name);
+        }
+      }
+    }
+
+    return { list, byName, preEvoOf };
+  }
+
+  function getBasePokemon(pokemon, byName, preEvoOf) {
+    let base = pokemon;
+    const seen = new Set([base.name]);
+    while (preEvoOf.has(base.name)) {
+      const prevName = preEvoOf.get(base.name);
+      if (seen.has(prevName) || !byName.has(prevName)) break;
+      seen.add(prevName);
+      base = byName.get(prevName);
+    }
+    return base;
   }
 
   function getFutureDescendants(pokemon, byName) {
@@ -308,7 +343,6 @@
     ctx.textBaseline = "top";
   }
 
-  // Compute wrapped rows of weakness type badges so we can measure height for bottom alignment
   function layoutWeaknessBadges(ctx, weaknesses, startX, maxTotalW, fontFamily) {
     const fontSize = 36;
     const padX = 10;
@@ -374,16 +408,18 @@
     };
   }
 
-  function renderCard(pokemon, byName, artImage) {
+  function renderCard(pokemon, byName, preEvoOf, artImage) {
     const canvas = document.createElement("canvas");
     canvas.width = CARD_W;
     canvas.height = CARD_H;
     const ctx = canvas.getContext("2d");
 
     const fontFamily = '"Press Start 2P", "Courier New", monospace';
+    const cardBg = pokemon.isShiny ? SHINY_BG : NORMAL_BG;
+    const artBg = pokemon.isShiny ? SHINY_ART_BG : NORMAL_ART_BG;
 
     // Background & Border
-    ctx.fillStyle = BG_COLOR;
+    ctx.fillStyle = cardBg;
     ctx.fillRect(0, 0, CARD_W, CARD_H);
     ctx.lineWidth = 10;
     ctx.strokeStyle = BORDER_COLOR;
@@ -392,7 +428,7 @@
     const padX = 24;
     const contentW = CARD_W - padX * 2;
 
-    // Top-right: Strength (even larger than 2x: 120px) + optional Pokéball to the left
+    // Top-right: Strength (120px) + optional Pokéball to the left
     ctx.fillStyle = TEXT_COLOR;
     ctx.textBaseline = "top";
     ctx.font = `120px ${fontFamily}`;
@@ -410,7 +446,7 @@
       rightReserve += ballR * 2 + 22;
     }
 
-    // Top-left: Name (2x larger: 72px) & Type badges (2x larger: up to 56px)
+    // Top-left: Name (72px) & Type badges (up to 56px)
     const leftMaxW = Math.max(260, contentW - rightReserve);
     ctx.fillStyle = TEXT_COLOR;
     ctx.font = `72px ${fontFamily}`;
@@ -423,7 +459,7 @@
     const artY = 200;
     const artW = contentW;
     const artH = 340;
-    ctx.fillStyle = ART_BG;
+    ctx.fillStyle = artBg;
     ctx.fillRect(artX, artY, artW, artH);
     ctx.lineWidth = 5;
     ctx.strokeStyle = BORDER_COLOR;
@@ -451,12 +487,11 @@
       ctx.fillText(artText, artX + (artW - artTW) / 2, artY + artH / 2 - 28);
     }
 
-    // ── Top-aligned stats below art: HMs and ACTION (2x larger: 44px) ──
+    // ── Top-aligned stats below art: HMs and Ability ──
     let topY = artY + artH + 20;
-    const lineH = 52;
+    const lineH = 54;
     ctx.font = `44px ${fontFamily}`;
 
-    // HMs (own HMs in black, future evolution HMs in grey)
     const descendants = getFutureDescendants(pokemon, byName);
     const ownSet = new Set(pokemon.hms);
     const futureHms = [];
@@ -471,7 +506,7 @@
     ctx.fillStyle = TEXT_COLOR;
     const hmPrefix = "HMS:";
     ctx.fillText(hmPrefix, padX, topY);
-    let hmX = padX + ctx.measureText(hmPrefix).width + 8;
+    let hmX = padX + ctx.measureText(hmPrefix).width + 10;
 
     const allHmTokens = [
       ...pokemon.hms.map((h) => ({ label: h, future: false })),
@@ -482,32 +517,75 @@
       ctx.fillText("NONE", hmX, topY);
     } else {
       allHmTokens.forEach((item, idx) => {
-        const suffix = idx < allHmTokens.length - 1 ? "," : "";
-        const tokenW = ctx.measureText(item.label + suffix).width;
-        if (hmX + tokenW > CARD_W - padX) {
-          topY += lineH;
+        const hasMore = idx < allHmTokens.length - 1;
+        const boxPadX = item.future ? 8 : 0;
+        const boxW = ctx.measureText(item.label).width + boxPadX * 2;
+        const commaW = hasMore ? ctx.measureText(",").width + 6 : 0;
+
+        if (hmX + boxW + commaW > CARD_W - padX) {
+          topY += lineH + 6;
           hmX = padX;
         }
-        ctx.fillStyle = item.future ? GREYED_HM_COLOR : TEXT_COLOR;
-        ctx.fillText(item.label, hmX, topY);
-        hmX += ctx.measureText(item.label).width;
-        if (suffix) {
+
+        if (item.future) {
+          const boxH = 50;
+          ctx.fillStyle = FUTURE_BOX_BG;
+          ctx.fillRect(hmX, topY - 4, boxW, boxH);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = BORDER_COLOR;
+          ctx.strokeRect(hmX, topY - 4, boxW, boxH);
           ctx.fillStyle = TEXT_COLOR;
-          ctx.fillText(suffix, hmX, topY);
-          hmX += ctx.measureText(suffix).width + 6;
+          ctx.fillText(item.label, hmX + boxPadX, topY + 2);
+          hmX += boxW + 4;
+        } else {
+          ctx.fillStyle = TEXT_COLOR;
+          ctx.fillText(item.label, hmX, topY);
+          hmX += boxW;
+        }
+
+        if (hasMore) {
+          ctx.fillStyle = TEXT_COLOR;
+          ctx.fillText(",", hmX, topY);
+          hmX += commaW;
         }
       });
     }
-    topY += lineH + 10;
+    topY += lineH + 14;
 
-    // ACTION
-    ctx.fillStyle = TEXT_COLOR;
-    ctx.fillText(`ACTION:${pokemon.action}`, padX, topY, contentW);
+    // Ability (no "ACTION:" prefix; if blank, check future evolutions for "WHEN I EVOLVE: [ABILITY]" in a grey box)
+    if (pokemon.action) {
+      ctx.fillStyle = TEXT_COLOR;
+      const actLines = wrapText(ctx, pokemon.action, contentW).slice(0, 2);
+      actLines.forEach((line) => {
+        ctx.fillText(line, padX, topY, contentW);
+        topY += lineH;
+      });
+    } else {
+      const futureWithAction = descendants.find((d) => Boolean(d.action));
+      if (futureWithAction) {
+        const evoAbilityText = `WHEN I EVOLVE: ${futureWithAction.action}`;
+        const boxPadX = 12;
+        const boxPadY = 10;
+        const evoLines = wrapText(ctx, evoAbilityText, contentW - boxPadX * 2).slice(0, 2);
+        const boxH = evoLines.length * lineH + boxPadY * 2 - 8;
 
-    // ── Bottom-aligned stats: BONDS, WEAK (boxed), EVOLUTION TRACK ──
+        ctx.fillStyle = FUTURE_BOX_BG;
+        ctx.fillRect(padX, topY - 4, contentW, boxH);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = BORDER_COLOR;
+        ctx.strokeRect(padX, topY - 4, contentW, boxH);
+
+        ctx.fillStyle = TEXT_COLOR;
+        evoLines.forEach((line, i) => {
+          ctx.fillText(line, padX + boxPadX, topY + boxPadY - 4 + i * lineH, contentW - boxPadX * 2);
+        });
+      }
+    }
+
+    // ── Bottom-aligned stats: BONDS (from first evolution), WEAK (boxed), EVOLUTION TRACK ──
     let bottomCursor = CARD_H - 20;
 
-    // 1. Evolution Track (2x larger: 36px; only if Pokemon can evolve further)
+    // 1. Evolution Track (36px; only if Pokemon can evolve further)
     const evoTrack = getEvolutionTrackText(pokemon, byName);
     if (evoTrack) {
       ctx.font = `36px ${fontFamily}`;
@@ -522,7 +600,7 @@
       bottomCursor -= 12;
     }
 
-    // 2. Weaknesses (2x larger: 44px label + 36px colored boxes)
+    // 2. Weaknesses (44px label + 36px colored boxes)
     ctx.font = `44px ${fontFamily}`;
     const weakLabel = "WEAK:";
     const weakLabelW = ctx.measureText(weakLabel).width + 10;
@@ -540,9 +618,11 @@
     weakLayout.draw(bottomCursor);
     bottomCursor -= 14;
 
-    // 3. Bonds (2x larger: 44px)
+    // 3. Bonds (copied forward from first/base evolution)
+    const basePoke = getBasePokemon(pokemon, byName, preEvoOf);
+    const effectiveBonds = basePoke.bonds.length > 0 ? basePoke.bonds : pokemon.bonds;
     ctx.font = `44px ${fontFamily}`;
-    const bondsStr = pokemon.bonds.length > 0 ? pokemon.bonds.join(",") : "NONE";
+    const bondsStr = effectiveBonds.length > 0 ? effectiveBonds.join(",") : "NONE";
     const bondLines = wrapText(ctx, `BONDS:${bondsStr}`, contentW).slice(0, 2);
     const bondBlockH = bondLines.length * lineH;
     bottomCursor -= bondBlockH;
@@ -567,7 +647,8 @@
     sheet.height = sheetH;
     const ctx = sheet.getContext("2d");
 
-    ctx.fillStyle = "#FFFFFF";
+    // Black background between cards
+    ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, sheetW, sheetH);
 
     cardCanvases.forEach((card, idx) => {
@@ -601,7 +682,7 @@
     const workbook = window.XLSX.read(arrayBuffer, { type: "array" });
     const sheetName = workbook.SheetNames[0];
     const rows = window.XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" });
-    const { list, byName } = buildPokemonIndex(rows);
+    const { list, byName, preEvoOf } = buildPokemonIndex(rows);
 
     const artMap = await preloadArtMap(list);
 
@@ -626,7 +707,7 @@
 
     for (const [groupName, pokemonList] of groups.entries()) {
       if (pokemonList.length === 0) continue;
-      const cards = pokemonList.map((p) => renderCard(p, byName, artMap.get(p.artPath) || null));
+      const cards = pokemonList.map((p) => renderCard(p, byName, preEvoOf, artMap.get(p.artPath) || null));
 
       const totalPages = Math.ceil(cards.length / CARDS_PER_SHEET);
       for (let page = 0; page < totalPages; page++) {
