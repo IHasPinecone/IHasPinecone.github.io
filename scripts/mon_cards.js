@@ -459,7 +459,7 @@
     // Top-left: Name (72px) & Type badges (up to 56px)
     const leftMaxW = Math.max(260, contentW - rightReserve);
     ctx.fillStyle = TEXT_COLOR;
-    ctx.font = `72px ${fontFamily}`;
+    ctx.font = `50px ${fontFamily}`;
     ctx.fillText(pokemon.name, padX, 24, leftMaxW);
 
     drawTypeBadges(ctx, pokemon.types, padX, 112, leftMaxW, fontFamily);
@@ -598,14 +598,14 @@
     if (evoTrack) {
       ctx.font = `72px ${fontFamily}`;
       const evoLines = wrapText(ctx, evoTrack, contentW);
-      const evoLineH = 78;
+      const evoLineH = 50;
       const evoBlockH = evoLines.length * evoLineH;
       bottomCursor -= evoBlockH;
       ctx.fillStyle = TEXT_COLOR;
       evoLines.forEach((line, i) => {
         ctx.fillText(line, padX, bottomCursor + i * evoLineH, contentW);
       });
-      bottomCursor -= 14;
+      bottomCursor -= 13;
     }
 
     // 2. Weaknesses (44px label + 36px colored boxes)
