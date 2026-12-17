@@ -1342,17 +1342,13 @@
       toast(`NEED ${targetCard.ball} BALL`);
       return false;
     }
-    const isLeg = Object.values(G.legendaries).some(l => l && l.uid === targetCard.uid);
-    if (isLeg || opts.requireStrength) {
-      const winner = p.party.find(c => !c.isShiny && calcBattleStrength(c, targetCard.types) >= targetCard.strength);
-      if (!winner) {
-        toast(`NEED STR ${targetCard.strength}`);
-        return false;
-      }
-      addLog(`${p.name}: ${winner.name} (${calcBattleStrength(winner, targetCard.types)}) caught ${targetCard.name} (${targetCard.strength})`);
-    } else {
-      addLog(`${p.name} caught wild ${targetCard.name}`);
+    // Check if any party mon can defeat target (auto-select without prompting; doubles strength if strong)
+    const winner = p.party.find(c => !c.isShiny && calcBattleStrength(c, targetCard.types) >= targetCard.strength);
+    if (!winner) {
+      toast(`NEED STR ${targetCard.strength}`);
+      return false;
     }
+    addLog(`${p.name}: ${winner.name} (${calcBattleStrength(winner, targetCard.types)}) caught ${targetCard.name} (${targetCard.strength})`);
     sendCaughtToPlayer(p, targetCard, sourceCity);
     return true;
   }
