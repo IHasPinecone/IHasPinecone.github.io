@@ -328,6 +328,14 @@
     background: #b88a18; border: 2px solid #000; padding: 2px; margin: 2px 0;
   }
   .card-act.future { background: #b5b5b5; }
+  .act-poke.has-special:not(:disabled) {
+    background: #ffe066;
+    color: #000;
+  }
+  .act-poke.has-special:not(:disabled):hover {
+    background: #000;
+    color: #ffe066;
+  }
   .counter-badge {
     display: inline-block;
     background: #000; color: #fff;
@@ -513,7 +521,7 @@
         <table class="gym-table" id="gym-table">
           <thead>
             <tr>
-              <th>#</th><th>GYM</th><th>STR</th><th>BUFF</th><th>REWARD</th><th></th>
+              <th>#</th><th>GYM</th><th>STR</th><th>WEAK</th><th>REWARD</th><th></th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -888,10 +896,11 @@
     return idx === -1 ? 0 : idx;
   }
 
-  function canMeetBall(p, targetBall, overrideCard = null) {
+  function canMeetBall(p, targetBall, overrideCard = null, opts = {}) {
     if (!targetBall) return true;
     // Card-beats-rules: Voltorb can challenge Zapdos without Ultra Balls
     if (overrideCard && overrideCard.name === "VOLTORB") return true;
+    if (opts.ignoreGreatBall && targetBall === "GREAT") return true;
     return getBallRank(p.ball) >= getBallRank(targetBall);
   }
 
@@ -955,21 +964,31 @@
         return;
       }
       const isWeak = c.weaknesses.includes(gymType);
-      if (isWeak) weakCount++;
-      const raw = calcPokemonStrength(c);
       const isStrong = isStrongAgainst(c.types, [gymType]);
-      const finalStr = isStrong ? raw * 2 : raw;
+      const raw = calcPokemonStrength(c);
+      let finalStr = raw;
+      let note = "";
+      if (isWeak && isStrong) {
+        finalStr = raw;
+        note = " [WEAK+STRONG: UNCHANGED]";
+      } else if (isWeak) {
+        weakCount++;
+        finalStr = 0;
+        note = " -> 0 [WEAK]";
+      } else if (isStrong) {
+        finalStr = raw * 2;
+        note = ` x2 = ${finalStr} [STRONG]`;
+      }
       playerTotal += finalStr;
-      details.push(`${c.name}: ${raw}${isStrong ? " x2 = " + finalStr : ""}${isWeak ? " [WEAK]" : ""}`);
+      details.push(`${c.name}: ${raw}${note}`);
     });
 
-    const buffTotal = weakCount * lvlInfo.buff;
-    const gymTotal = lvlInfo.str + buffTotal;
+    const gymTotal = lvlInfo.str;
     return {
       gymBase: lvlInfo.str,
       weakCount,
-      buffEach: lvlInfo.buff,
-      buffTotal,
+      buffEach: 0,
+      buffTotal: 0,
       gymTotal,
       playerTotal,
       canBeat: playerTotal > gymTotal,
@@ -1080,7 +1099,7 @@
         box.querySelectorAll(".evo-choice").forEach(btn => {
           btn.onclick = () => {
             closeModal();
-            performEvolution(p, card, btn.dataset.target, leftoverCounters);
+            performEvolution(p, card, btn.dataset.target, leftoverCounters, isNumeric);
             renderAll();
           };
         });
@@ -1107,7 +1126,7 @@
     });
   }
 
-  function performEvolution(p, card, targetName, leftoverCounters) {
+  function performEvolution(p, card, targetName, leftoverCounters, isNumeric = false) {
     if (!G.nonWild[targetName]) return;
     G.nonWild[targetName] -= 1;
 
@@ -1116,9 +1135,14 @@
 
     const newCard = makeCard(targetName, card.originCity);
     newCard.preEvos = [...card.preEvos, card];
-    // Preserve bonds from base form
-    newCard.bonds = card.bonds.length ? [...card.bonds] : [...newCard.bonds];
-    newCard.counters = Math.max(0, leftoverCounters || 0);
+    // Evolution is a different Pokemon: do NOT inherit bonds from prior stage
+    // Special evolution keeps all counters; numeric evolution rolls over leftover
+    newCard.counters = isNumeric ? Math.max(0, leftoverCounters || 0) : (card.counters || 0);
+
+    // Prevent using the evolved Pokemon's ability again in the same turn
+    if (p.usedActions.has("poke_" + card.uid)) {
+      p.usedActions.add("poke_" + newCard.uid);
+    }
 
     // Move old stage to PC locked for pokedex
     card.counters = 0;
@@ -1237,11 +1261,12 @@
     });
   }
 
-  function pickPartyCardModal(title, list, onPick) {
+  function pickPartyCardModal(title, list, onPick, allowSkip = false) {
     let html = `<div class="btn-row">`;
     list.forEach(c => {
       html += `<button class="pick-mon" data-uid="${c.uid}">${c.name} (${calcPokemonStrength(c)})</button>`;
     });
+    if (allowSkip) html += `<button id="pick-skip">SKIP</button>`;
     html += `</div>`;
     openModal(title, html, null, {
       queueIfOpen: true,
@@ -1253,6 +1278,8 @@
             if (picked) onPick(picked);
           };
         });
+        const sk = box.querySelector("#pick-skip");
+        if (sk) sk.onclick = () => { closeModal(); renderAll(); };
       }
     });
   }
@@ -1305,7 +1332,7 @@
       sendCaughtToPlayer(p, targetCard, sourceCity);
       return true;
     }
-    if (!opts.ignoreBall && !canMeetBall(p, targetCard.ball, opts.overrideCard)) {
+    if (!opts.ignoreBall && !canMeetBall(p, targetCard.ball, opts.overrideCard, opts)) {
       toast(`NEED ${targetCard.ball} BALL`);
       return false;
     }
@@ -1328,11 +1355,10 @@
     let html = `<div style="margin-bottom:6px;">CATCH IN ${city}</div><div class="btn-row">`;
     let any = false;
     face.forEach(c => {
-      if (opts.onlyGreat && c.ball !== "GREAT") return;
       any = true;
       html += `<button class="catch-target" data-src="face" data-uid="${c.uid}">${c.name} (STR ${c.strength}${c.ball ? ", " + c.ball : ""})</button>`;
     });
-    if (leg && !opts.onlyGreat && !opts.noLegendary) {
+    if (leg && !opts.noLegendary) {
       any = true;
       html += `<button class="catch-target" data-src="leg" data-uid="${leg.uid}">[LEG] ${leg.name} (STR ${leg.strength}${leg.ball ? ", " + leg.ball : ""})</button>`;
     }
@@ -1344,11 +1370,13 @@
       });
     }
     if (!any) html += `<div>NO TARGETS</div>`;
-    html += `</div>`;
+    html += `<button id="catch-skip">SKIP</button></div>`;
 
     openModal("CATCH", html, null, {
       queueIfOpen: true,
       onMount: (box) => {
+        const sk = box.querySelector("#catch-skip");
+        if (sk) sk.onclick = () => { closeModal(); renderAll(); };
         box.querySelectorAll(".catch-target").forEach(btn => {
           btn.onclick = () => {
             const src = btn.dataset.src;
@@ -1475,7 +1503,9 @@
     } else if (card.name === "ZUBAT" || card.name === "GOLBAT") {
       openCatchModal(p, p.city, { searchDeck: true, onCaught: () => releasePokemon(p, card) });
     } else if (card.name === "JIGGLYPUFF" || card.name === "WIGGLYTUFF") {
-      openCatchModal(p, p.city, { onlyGreat: true, onCaught: () => releasePokemon(p, card) });
+      openCatchModal(p, p.city, { ignoreGreatBall: true, onCaught: (caught) => {
+        if (caught && caught.ball === "GREAT") releasePokemon(p, card);
+      }});
     } else if (card.name === "DIGLETT") {
       startMoveMode("DIGLETT MOVE 1", { onMoved: (from, to, edge) => {
         if (edge && edge.isDiglett) promptEvolution(p, card, card.counters);
@@ -1505,31 +1535,81 @@
         promptEvolution(p, card, 0);
         renderAll();
       });
-    } else if (card.name === "SLOWPOKE" || card.name === "MEOWTH" || card.name === "PERSIAN") {
+    } else if (card.name === "SLOWPOKE") {
       releasePokemon(p, card);
       drawItemCard(p);
+    } else if (card.name === "MEOWTH" || card.name === "PERSIAN") {
+      openModal(card.name, `<div style="margin-bottom:6px;">RELEASE ${card.name} TO GAIN AN ITEM CARD?</div><div class="btn-row">
+        <button id="mp-yes">RELEASE FOR ITEM</button>
+        <button id="mp-skip">SKIP</button>
+      </div>`, null, {
+        queueIfOpen: true,
+        onMount: (box) => {
+          box.querySelector("#mp-yes").onclick = () => { closeModal(); releasePokemon(p, card); drawItemCard(p); renderAll(); };
+          box.querySelector("#mp-skip").onclick = () => { closeModal(); renderAll(); };
+        }
+      });
     } else if (card.name === "PORYGON") {
       openPCModal(p, card);
     } else if (card.name === "CLEFAIRY" || card.name === "CLEFABLE") {
       if (card.counters >= 3) {
-        card.counters -= 3;
-        drawItemCard(p);
+        openModal(card.name, `<div style="margin-bottom:6px;">REMOVE 3 COUNTERS TO DRAW AN ITEM CARD?</div><div class="btn-row">
+          <button id="cf-yes">YES (-3 COUNTERS)</button>
+          <button id="cf-skip">SKIP</button>
+        </div>`, null, {
+          queueIfOpen: true,
+          onMount: (box) => {
+            box.querySelector("#cf-yes").onclick = () => {
+              card.counters -= 3;
+              closeModal();
+              drawItemCard(p);
+              renderAll();
+            };
+            box.querySelector("#cf-skip").onclick = () => { closeModal(); renderAll(); };
+          }
+        });
       } else {
         toast("NEED 3 COUNTERS");
       }
     } else if (card.name === "DEWGONG") {
       const myIce = Math.max(0, ...p.party.filter(c => c.types.includes("ICE")).map(calcPokemonStrength));
       if (G.legendaries["Cinnabar Island"] && myIce > 0) {
-        if (attemptCatch(p, G.legendaries["Cinnabar Island"], "Cinnabar Island", { ignoreBall: true })) {
-          G.legendaries["Cinnabar Island"] = null;
-        }
+        openModal("DEWGONG", `<div style="margin-bottom:6px;">CATCH ARTICUNO?</div><div class="btn-row">
+          <button id="dw-yes">CATCH ARTICUNO</button>
+          <button id="dw-skip">SKIP</button>
+        </div>`, null, {
+          queueIfOpen: true,
+          onMount: (box) => {
+            box.querySelector("#dw-yes").onclick = () => {
+              if (attemptCatch(p, G.legendaries["Cinnabar Island"], "Cinnabar Island", { ignoreBall: true })) {
+                G.legendaries["Cinnabar Island"] = null;
+              }
+              closeModal();
+              renderAll();
+            };
+            box.querySelector("#dw-skip").onclick = () => { closeModal(); renderAll(); };
+          }
+        });
       }
     } else if (card.name === "ELECTRODE") {
       const myElec = Math.max(0, ...p.party.filter(c => c.types.includes("ELECTRIC")).map(calcPokemonStrength));
       if (G.legendaries["Saffron City"] && myElec > 0) {
-        if (attemptCatch(p, G.legendaries["Saffron City"], "Saffron City", { ignoreBall: true })) {
-          G.legendaries["Saffron City"] = null;
-        }
+        openModal("ELECTRODE", `<div style="margin-bottom:6px;">CATCH ZAPDOS?</div><div class="btn-row">
+          <button id="el-yes">CATCH ZAPDOS</button>
+          <button id="el-skip">SKIP</button>
+        </div>`, null, {
+          queueIfOpen: true,
+          onMount: (box) => {
+            box.querySelector("#el-yes").onclick = () => {
+              if (attemptCatch(p, G.legendaries["Saffron City"], "Saffron City", { ignoreBall: true })) {
+                G.legendaries["Saffron City"] = null;
+              }
+              closeModal();
+              renderAll();
+            };
+            box.querySelector("#el-skip").onclick = () => { closeModal(); renderAll(); };
+          }
+        });
       }
     } else if (card.name === "MR MIME") {
       const box = openModal("MR MIME", `<div class="btn-row">
@@ -1780,7 +1860,7 @@
           ditto.dittoCopy = target.action;
           addLog(`${p.name}: DITTO copied ${target.name}`);
           renderAll();
-        });
+        }, true);
       }
     }
 
@@ -1931,13 +2011,14 @@
     const hereGymBeaten = hereGym && p.badges.some(b => b.city === hereGym.city);
     const cgBtn = document.getElementById("btn-challenge-gym");
     if (hereGym && !hereGymBeaten) {
-      cgBtn.disabled = p.actionsLeft <= 0 || p.usedActions.has("gym_" + hereGym.level);
+      const hereCalc = calcGymFight(p, hereGym);
+      cgBtn.disabled = !hereCalc.canBeat || p.actionsLeft <= 0 || p.usedActions.has("gym_" + hereGym.level);
       cgBtn.textContent = `CHALLENGE ${hereGym.city.replace(" City","").replace(" Island","").toUpperCase()} GYM`;
       cgBtn.onmouseenter = (e) => {
         const calc = calcGymFight(p, hereGym);
         const tEl = document.getElementById("gym-tooltip");
         tEl.innerHTML = `<div><strong>${hereGym.city} (${hereGym.type})</strong></div>
-          <div>GYM: ${calc.gymBase} + (${calc.weakCount}x${calc.buffEach}) = <strong>${calc.gymTotal}</strong></div>
+          <div>GYM STR: <strong>${calc.gymTotal}</strong></div>
           <div style="margin:4px 0;">${calc.details.map(escapeHtml).join("<br>")}</div>
           <div>YOU: <strong>${calc.playerTotal}</strong> — <strong>${calc.canBeat ? "CAN BEAT" : "CANNOT BEAT"}</strong></div>`;
         tEl.classList.remove("hidden");
@@ -2007,13 +2088,14 @@
       const lvl = GYM_LEVELS[g.level - 1];
       const beaten = p.badges.some(b => b.city === g.city);
       const here = p.city === g.city;
+      const gCalc = calcGymFight(p, g);
       return `<tr class="gym-hover ${beaten ? "beaten" : ""}" data-glevel="${g.level}">
         <td>${g.level}</td>
         <td>${g.city.replace(" City","").replace(" Island","")} ${renderTypeBadges([g.type])}</td>
         <td>${lvl.str}</td>
-        <td>+${lvl.buff}</td>
+        <td>=0</td>
         <td>${lvl.reward}</td>
-        <td>${beaten ? "OK" : `<button class="mini-btn gym-go" data-glevel="${g.level}" ${(!here || p.actionsLeft <= 0 || p.usedActions.has("gym_" + g.level)) ? "disabled" : ""}>FIGHT</button>`}</td>
+        <td>${beaten ? "OK" : `<button class="mini-btn gym-go" data-glevel="${g.level}" ${(!here || !gCalc.canBeat || p.actionsLeft <= 0 || p.usedActions.has("gym_" + g.level)) ? "disabled" : ""}>FIGHT</button>`}</td>
       </tr>`;
     }).join("");
 
@@ -2023,7 +2105,7 @@
       tr.onmouseenter = (e) => {
         const calc = calcGymFight(p, g);
         tip.innerHTML = `<div><strong>${g.city} (${g.type})</strong></div>
-          <div>GYM: ${calc.gymBase} + (${calc.weakCount}x${calc.buffEach}) = <strong>${calc.gymTotal}</strong></div>
+          <div>GYM STR: <strong>${calc.gymTotal}</strong></div>
           <div style="margin:4px 0;">${calc.details.map(escapeHtml).join("<br>")}</div>
           <div>YOU: <strong>${calc.playerTotal}</strong> — <strong>${calc.canBeat ? "CAN BEAT" : "CANNOT BEAT"}</strong></div>`;
         tip.classList.remove("hidden");
@@ -2098,7 +2180,7 @@
         ${c.weaknesses.length ? `<div>W: ${c.weaknesses.join(",")}</div>` : ""}
         ${c.evolvesInto.length ? `<div>→ ${c.howEvo ? (/^\d+$/.test(c.howEvo) ? "+" + c.howEvo : c.howEvo) : "?"} ${c.evolvesInto.join("/")}</div>` : ""}
       </div>
-      ${inParty ? `<button class="mini-btn act-poke" data-uid="${c.uid}" ${canAct ? "" : "disabled"} style="margin-top:4px;width:100%;">${spent ? "USED" : (isBondFree ? "ACT (BOND FREE)" : "ACT (+1)")}</button>` : ""}
+      ${inParty ? `<button class="mini-btn act-poke ${actText ? "has-special" : ""}" data-uid="${c.uid}" ${canAct ? "" : "disabled"} style="margin-top:4px;width:100%;">${spent ? "USED" : (isBondFree ? "ACT (BOND FREE)" : "ACT (+1)")}</button>` : ""}
     </div>`;
   }
 
