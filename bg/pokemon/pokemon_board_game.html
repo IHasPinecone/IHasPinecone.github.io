@@ -521,7 +521,7 @@
         <table class="gym-table" id="gym-table">
           <thead>
             <tr>
-              <th>#</th><th>GYM</th><th>STR</th><th>WEAK</th><th>REWARD</th><th></th>
+              <th>#</th><th>GYM</th><th>STR</th><th>REWARD</th><th></th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -2093,7 +2093,6 @@
         <td>${g.level}</td>
         <td>${g.city.replace(" City","").replace(" Island","")} ${renderTypeBadges([g.type])}</td>
         <td>${lvl.str}</td>
-        <td>=0</td>
         <td>${lvl.reward}</td>
         <td>${beaten ? "OK" : `<button class="mini-btn gym-go" data-glevel="${g.level}" ${(!here || !gCalc.canBeat || p.actionsLeft <= 0 || p.usedActions.has("gym_" + g.level)) ? "disabled" : ""}>FIGHT</button>`}</td>
       </tr>`;
