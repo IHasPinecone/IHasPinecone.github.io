@@ -8,10 +8,10 @@
  * - Renders all text in all-caps pixel font (2x+ larger; Strength 120px).
  * - Places Pokéball to the left of Strength (hidden if Ball is empty).
  * - Colors and boxes each Type & Weakness (including EVIL = maroon/white).
- * - Omits the HMS line completely when a Pokémon and its evolutions have no HMs.
- * - Draws grey boxes around future-evolution HMs and "FUTURE: [ABILITY]" (up to 3 lines) when base has no ability.
+ * - If HMs exist, wraps them in a grey bordered box; if none exist, leaves an empty line so Ability always starts at the same Y.
+ * - Wraps own Ability in a dark mustard bordered box, or future-evolution "FUTURE: [ABILITY]" in a grey bordered box (auto-sized 1 to 4 lines).
  * - Copies Bonds forward from the first (base) evolution.
- * - Forward-only Evolution Track (72px, excludes current Pokémon's name, prefixes numeric requirements with "+").
+ * - Forward-only Evolution Track (50px, excludes current Pokémon's name, prefixes numeric requirements with "+").
  * - Arranges cards on a black background grid (max 10x7, 69 cards/sheet) and exports JPGs.
  */
 (function () {
@@ -36,6 +36,9 @@
 
   const BORDER_COLOR = "#111111";
   const TEXT_COLOR = "#111111";
+  const HM_BOX_BG = "#B5B5B5";
+  const FUTURE_HM_BG = "#D8D8D8";
+  const ACTION_BOX_BG = "#B88A18";
   const FUTURE_BOX_BG = "#B5B5B5";
 
   const BALL_COLORS = {
@@ -456,7 +459,7 @@
       rightReserve += ballR * 2 + 22;
     }
 
-    // Top-left: Name (72px) & Type badges (up to 56px)
+    // Top-left: Name (50px) & Type badges (up to 56px)
     const leftMaxW = Math.max(260, contentW - rightReserve);
     ctx.fillStyle = TEXT_COLOR;
     ctx.font = `50px ${fontFamily}`;
@@ -497,9 +500,13 @@
       ctx.fillText(artText, artX + (artW - artTW) / 2, artY + artH / 2 - 28);
     }
 
-    // ── Top-aligned stats below art: HMs (only if any exist) and Ability ──
+    // ── Top-aligned stats below art: HMs (reserved line) and Ability ──
     let topY = artY + artH + 20;
     const lineH = 54;
+    const boxPadX = 12;
+    const boxPadY = 10;
+    const hmLineH = lineH + 4;
+    const hmRowBaseH = hmLineH + boxPadY * 2 - 8;
     ctx.font = `44px ${fontFamily}`;
 
     const descendants = getFutureDescendants(pokemon, byName);
@@ -519,63 +526,93 @@
     ];
 
     if (allHmTokens.length > 0) {
-      ctx.fillStyle = TEXT_COLOR;
+      // Pre-layout HM tokens into lines inside the grey bordered box
       const hmPrefix = "HMS:";
-      ctx.fillText(hmPrefix, padX, topY);
-      let hmX = padX + ctx.measureText(hmPrefix).width + 10;
+      const hmPrefixW = ctx.measureText(hmPrefix).width + 10;
+      const hmMaxX = padX + contentW - boxPadX;
+
+      const hmLines = [[]];
+      let curX = padX + boxPadX + hmPrefixW;
 
       allHmTokens.forEach((item, idx) => {
         const hasMore = idx < allHmTokens.length - 1;
-        const boxPadX = item.future ? 8 : 0;
-        const boxW = ctx.measureText(item.label).width + boxPadX * 2;
+        const tokPadX = item.future ? 8 : 0;
+        const tokW = ctx.measureText(item.label).width + tokPadX * 2;
         const commaW = hasMore ? ctx.measureText(",").width + 6 : 0;
 
-        if (hmX + boxW + commaW > CARD_W - padX) {
-          topY += lineH + 6;
-          hmX = padX;
+        if (hmLines[hmLines.length - 1].length > 0 && curX + tokW + commaW > hmMaxX) {
+          hmLines.push([]);
+          curX = padX + boxPadX;
         }
+        hmLines[hmLines.length - 1].push({ item, tokPadX, tokW, commaW, hasMore });
+        curX += tokW + (item.future ? 4 : 0) + commaW;
+      });
 
-        if (item.future) {
-          const boxH = 50;
-          ctx.fillStyle = FUTURE_BOX_BG;
-          ctx.fillRect(hmX, topY - 4, boxW, boxH);
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = BORDER_COLOR;
-          ctx.strokeRect(hmX, topY - 4, boxW, boxH);
+      const hmBoxH = hmLines.length * hmLineH + boxPadY * 2 - 8;
+      ctx.fillStyle = HM_BOX_BG;
+      ctx.fillRect(padX, topY - 4, contentW, hmBoxH);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = BORDER_COLOR;
+      ctx.strokeRect(padX, topY - 4, contentW, hmBoxH);
+
+      hmLines.forEach((lineTokens, lineIdx) => {
+        const ly = topY + boxPadY - 4 + lineIdx * hmLineH;
+        let lx = padX + boxPadX;
+        if (lineIdx === 0) {
           ctx.fillStyle = TEXT_COLOR;
-          ctx.fillText(item.label, hmX + boxPadX, topY + 2);
-          hmX += boxW + 4;
-        } else {
-          ctx.fillStyle = TEXT_COLOR;
-          ctx.fillText(item.label, hmX, topY);
-          hmX += boxW;
+          ctx.fillText(hmPrefix, lx, ly + 2);
+          lx += hmPrefixW;
         }
-
-        if (hasMore) {
-          ctx.fillStyle = TEXT_COLOR;
-          ctx.fillText(",", hmX, topY);
-          hmX += commaW;
+        for (const t of lineTokens) {
+          if (t.item.future) {
+            ctx.fillStyle = FUTURE_HM_BG;
+            ctx.fillRect(lx, ly - 3, t.tokW, 48);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = BORDER_COLOR;
+            ctx.strokeRect(lx, ly - 3, t.tokW, 48);
+            ctx.fillStyle = TEXT_COLOR;
+            ctx.fillText(t.item.label, lx + t.tokPadX, ly + 2);
+            lx += t.tokW + 4;
+          } else {
+            ctx.fillStyle = TEXT_COLOR;
+            ctx.fillText(t.item.label, lx, ly + 2);
+            lx += t.tokW;
+          }
+          if (t.hasMore) {
+            ctx.fillStyle = TEXT_COLOR;
+            ctx.fillText(",", lx, ly + 2);
+            lx += t.commaW;
+          }
         }
       });
-      topY += lineH + 14;
+
+      topY += Math.max(hmBoxH, hmRowBaseH) + 12;
+    } else {
+      // Reserve an empty line so the Ability box always starts at the same Y position
+      topY += hmRowBaseH + 12;
     }
 
-    // Ability (3 lines max; if blank, check future evolutions for "FUTURE: [ABILITY]" in a 3-line-tall grey box)
+    // Ability (auto-sized 1 to 4 lines; dark mustard box if own ability, grey box if FUTURE:)
     if (pokemon.action) {
+      const actLines = wrapText(ctx, pokemon.action, contentW - boxPadX * 2).slice(0, 4);
+      const boxH = actLines.length * lineH + boxPadY * 2 - 8;
+
+      ctx.fillStyle = ACTION_BOX_BG;
+      ctx.fillRect(padX, topY - 4, contentW, boxH);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = BORDER_COLOR;
+      ctx.strokeRect(padX, topY - 4, contentW, boxH);
+
       ctx.fillStyle = TEXT_COLOR;
-      const actLines = wrapText(ctx, pokemon.action, contentW).slice(0, 3);
-      actLines.forEach((line) => {
-        ctx.fillText(line, padX, topY, contentW);
-        topY += lineH;
+      actLines.forEach((line, i) => {
+        ctx.fillText(line, padX + boxPadX, topY + boxPadY - 4 + i * lineH, contentW - boxPadX * 2);
       });
     } else {
       const futureWithAction = descendants.find((d) => Boolean(d.action));
       if (futureWithAction) {
         const evoAbilityText = `FUTURE: ${futureWithAction.action}`;
-        const boxPadX = 12;
-        const boxPadY = 10;
-        const evoLines = wrapText(ctx, evoAbilityText, contentW - boxPadX * 2).slice(0, 3);
-        const boxH = 3 * lineH + boxPadY * 2 - 8;
+        const evoLines = wrapText(ctx, evoAbilityText, contentW - boxPadX * 2).slice(0, 4);
+        const boxH = evoLines.length * lineH + boxPadY * 2 - 8;
 
         ctx.fillStyle = FUTURE_BOX_BG;
         ctx.fillRect(padX, topY - 4, contentW, boxH);
@@ -593,7 +630,7 @@
     // ── Bottom-aligned stats: BONDS (from first evolution), WEAK (boxed), EVOLUTION TRACK ──
     let bottomCursor = CARD_H - 20;
 
-    // 1. Evolution Track (twice as big: 72px; excludes current Pokémon's name; omitted if fully evolved)
+    // 1. Evolution Track (50px; excludes current Pokémon's name; omitted if fully evolved)
     const evoTrack = getEvolutionTrackText(pokemon, byName);
     if (evoTrack) {
       ctx.font = `50px ${fontFamily}`;
