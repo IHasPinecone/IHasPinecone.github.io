@@ -596,7 +596,7 @@
     // 1. Evolution Track (twice as big: 72px; excludes current Pokémon's name; omitted if fully evolved)
     const evoTrack = getEvolutionTrackText(pokemon, byName);
     if (evoTrack) {
-      ctx.font = `72px ${fontFamily}`;
+      ctx.font = `50px ${fontFamily}`;
       const evoLines = wrapText(ctx, evoTrack, contentW);
       const evoLineH = 50;
       const evoBlockH = evoLines.length * evoLineH;
