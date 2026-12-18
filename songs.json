@@ -5,7 +5,10 @@
     "week": 3,
     "review": "I previously had two Future Islands songs I liked: this song and Give me the Ghost Back. Now I only have one because I learned this is a Guided by Voices song; my bad.",
     "lyric": "But I'm losing sight of the clues for which I search and choose to abuse to just unlock my mind.",
-    "score": 1
+    "score": 1,
+    "cover": "songs/guided-by-voices-i-am-a-scientist.jpg",
+    "release_year": "1994",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/63/5f/19/635f19ca-d0f0-60ce-5e28-c7c16b7e6973/mzaf_30451997816575296.plus.aac.p.m4a"
   },
   {
     "name": "You're Not an Airplane",
@@ -13,7 +16,10 @@
     "week": 3,
     "review": "Someone please take this guy's binaural audio machine away.",
     "lyric": "Rusty and Divided Steel",
-    "score": 0
+    "score": 0,
+    "cover": "songs/guided-by-voices-youre-not-an-airplane.jpg",
+    "release_year": "1994",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/87/89/5b/87895b98-c1e4-2aab-a738-dda1227563af/mzaf_15892551234997890445.plus.aac.p.m4a"
   },
   {
     "name": "Sunglasses",
@@ -21,7 +27,10 @@
     "week": 3,
     "review": "I really like the lyrics, like I really like these lyrics. But I cannot get over how much I don't like the way it sounds. So at the risk of sounding like a suburban mom: I like when punk makes cool new sound, but I don't have an ear for noise.",
     "lyric": "I am locked away in a high-tech, wraparound, translucent, blue tinted fortress and you cannot fucking touch me. I am invincible in these sunglasses.",
-    "score": 0
+    "score": 0,
+    "cover": "songs/black-country-new-road-sunglasses.jpg",
+    "release_year": "2019",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/93/9d/1b/939d1bfb-9de1-fbce-ecd4-3f5a1cd30296/mzaf_9412094926026192834.plus.aac.p.m4a"
   },
   {
     "name": "Science Fair",
@@ -29,7 +38,10 @@
     "week": 3,
     "review": "Perfect, no notes. The lyrics, the atmosphere, the instrumentation, the sound, the persona of the vocals, how it builds up in its final movement. What a damn good song. ",
     "lyric": "It was such an intimate performance, I swear to God you looked right at me and let a red silk ribbon fall between your hands.",
-    "score": 1
+    "score": 1,
+    "cover": "songs/black-country-new-road-science-fair.jpg",
+    "release_year": "2022",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e9/d7/d9/e9d7d9e8-225c-58aa-9ec6-95f33bb750f5/mzaf_13145788767456884640.plus.aac.p.m4a"
   },
   {
     "name": "Awake",
