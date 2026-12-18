@@ -116,7 +116,7 @@
     width: 100%;
     border: 3px solid #000;
     background: #fff;
-    overflow: hidden;
+    overflow: visible;
   }
   #board-img {
     width: 100%;
@@ -177,14 +177,32 @@
   .board-mini-card .bmc-full { display: none; }
   .board-mini-card:hover {
     position: relative;
-    z-index: 55;
-    width: 150px;
-    min-height: 110px;
+    z-index: 65;
+    width: 210px;
+    min-height: 120px;
     font-size: 7px;
-    padding: 5px;
+    line-height: 1.3;
+    padding: 6px;
     box-shadow: 4px 4px 0 #000;
     overflow: visible;
+    word-wrap: break-word;
     transform: scale(1);
+  }
+  .catch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .catch-card-wrap {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+  .catch-card-wrap:hover .poke-card {
+    box-shadow: 4px 4px 0 #000;
+    border-color: #000;
+    background: #fff4b8;
   }
   .board-card-group:hover { z-index: 55; }
   .board-mini-card:hover .bmc-short { display: none; }
@@ -372,7 +390,7 @@
   /* Gym Hover Tooltip */
   #gym-tooltip {
     position: fixed;
-    z-index: 100;
+    z-index: 120;
     background: #fff;
     border: 3px solid #000;
     padding: 8px;
@@ -925,6 +943,62 @@
     return isStrongAgainst(card.types, targetTypes) ? base * 2 : base;
   }
 
+  function calcCatchCheck(p, targetCard, opts = {}) {
+    if (targetCard.isShiny) {
+      return {
+        ballOk: true,
+        targetStr: targetCard.strength,
+        targetBall: targetCard.ball || "NONE",
+        details: ["SHINY: ALWAYS CAUGHT (SENT TO PC)"],
+        canCatch: true,
+        winnerName: null,
+      };
+    }
+    const ballOk = !!opts.ignoreBall || canMeetBall(p, targetCard.ball, opts.overrideCard, opts);
+    let winnerName = null;
+    const details = [];
+    p.party.forEach(c => {
+      if (c.isShiny) {
+        details.push(`${c.name}: 0 (SHINY)`);
+        return;
+      }
+      const raw = calcPokemonStrength(c);
+      const strong = isStrongAgainst(c.types, targetCard.types);
+      const eff = strong ? raw * 2 : raw;
+      const beats = eff >= targetCard.strength;
+      if (beats && !winnerName) winnerName = c.name;
+      details.push(`${c.name}: ${raw}${strong ? " x2 = " + eff + " [STRONG]" : ""}${beats ? " >= " + targetCard.strength + " OK" : ""}`);
+    });
+    const canCatch = !!opts.autoCatch || (ballOk && !!winnerName);
+    return {
+      ballOk,
+      targetStr: targetCard.strength,
+      targetBall: targetCard.ball || "BASIC",
+      details,
+      canCatch,
+      winnerName,
+    };
+  }
+
+  function attachCatchTooltip(el, p, targetCard, opts = {}) {
+    const tip = document.getElementById("gym-tooltip");
+    el.onmouseenter = (e) => {
+      const calc = calcCatchCheck(p, targetCard, opts);
+      tip.innerHTML = `<div><strong>CATCH ${targetCard.name}</strong></div>
+        <div>BALL: ${calc.targetBall} (${calc.ballOk ? "OK" : "NEED " + targetCard.ball}) | STR: <strong>${calc.targetStr}</strong></div>
+        <div style="margin:4px 0;">${calc.details.map(escapeHtml).join("<br>")}</div>
+        <div><strong>${calc.canCatch ? "CAN CATCH" : "CANNOT CATCH"}</strong></div>`;
+      tip.classList.remove("hidden");
+      tip.style.left = Math.min(window.innerWidth - 330, e.clientX + 12) + "px";
+      tip.style.top = Math.min(window.innerHeight - 170, e.clientY + 12) + "px";
+    };
+    el.onmousemove = (e) => {
+      tip.style.left = Math.min(window.innerWidth - 330, e.clientX + 12) + "px";
+      tip.style.top = Math.min(window.innerHeight - 170, e.clientY + 12) + "px";
+    };
+    el.onmouseleave = () => tip.classList.add("hidden");
+  }
+
   function getVPEntries(p) {
     const entries = [];
     p.badges.forEach(b => entries.push({ label: `${b.city.replace(" City","").replace(" Island","")}`, sub: "GYM " + b.level }));
@@ -1263,12 +1337,15 @@
   }
 
   function pickPartyCardModal(title, list, onPick, allowSkip = false) {
-    let html = `<div class="btn-row">`;
+    let html = `<div class="catch-grid">`;
     list.forEach(c => {
-      html += `<button class="pick-mon" data-uid="${c.uid}">${c.name} (${calcPokemonStrength(c)})</button>`;
+      html += `<div class="catch-card-wrap pick-mon" data-uid="${c.uid}">
+        ${renderCardHtml(c, false)}
+        <button class="mini-btn" style="margin-top:2px;width:100%;">SELECT ${c.name}</button>
+      </div>`;
     });
-    if (allowSkip) html += `<button id="pick-skip">SKIP</button>`;
     html += `</div>`;
+    if (allowSkip) html += `<div class="btn-row"><button id="pick-skip">SKIP</button></div>`;
     openModal(title, html, null, {
       queueIfOpen: true,
       onMount: (box) => {
@@ -1358,36 +1435,59 @@
     const leg = G.legendaries[city];
     const searchDeck = opts.searchDeck ? (G.decks[city] || []) : [];
 
-    let html = `<div style="margin-bottom:6px;">CATCH IN ${city}</div><div class="btn-row">`;
+    let html = `<div style="margin-bottom:6px;">CATCH IN ${city} (HOVER FOR CALC)</div><div class="catch-grid">`;
     let any = false;
+    const cardMap = {};
     face.forEach(c => {
       if (opts.onlyGreat && c.ball !== "GREAT") return;
       any = true;
-      html += `<button class="catch-target" data-src="face" data-uid="${c.uid}">${c.name} (STR ${c.strength}${c.ball ? ", " + c.ball : ""})</button>`;
+      cardMap[c.uid] = { src: "face", card: c };
+      html += `<div class="catch-card-wrap catch-target" data-src="face" data-uid="${c.uid}">
+        ${renderCardHtml(c, false)}
+        <button class="mini-btn" style="margin-top:2px;width:100%;">CATCH ${c.name}</button>
+      </div>`;
     });
     if (leg && !opts.noLegendary) {
       any = true;
-      html += `<button class="catch-target" data-src="leg" data-uid="${leg.uid}">[LEG] ${leg.name} (STR ${leg.strength}${leg.ball ? ", " + leg.ball : ""})</button>`;
+      cardMap[leg.uid] = { src: "leg", card: leg };
+      html += `<div class="catch-card-wrap catch-target" data-src="leg" data-uid="${leg.uid}">
+        ${renderCardHtml(leg, false)}
+        <button class="mini-btn" style="margin-top:2px;width:100%;">[LEG] CATCH ${leg.name}</button>
+      </div>`;
     }
+    html += `</div>`;
     if (searchDeck.length > 0) {
-      html += `<div style="width:100%;margin-top:8px;">DECK:</div>`;
+      html += `<div class="section-title">DECK (${searchDeck.length})</div><div class="catch-grid">`;
       searchDeck.forEach(c => {
         any = true;
-        html += `<button class="catch-target" data-src="deck" data-uid="${c.uid}">${c.name} (STR ${c.strength})</button>`;
+        cardMap[c.uid] = { src: "deck", card: c };
+        html += `<div class="catch-card-wrap catch-target" data-src="deck" data-uid="${c.uid}">
+          ${renderCardHtml(c, false)}
+          <button class="mini-btn" style="margin-top:2px;width:100%;">CATCH ${c.name}</button>
+        </div>`;
       });
+      html += `</div>`;
     }
-    if (!any) html += `<div>NO TARGETS</div>`;
-    html += `<button id="catch-skip">SKIP</button></div>`;
+    if (!any) html += `<div style="margin-bottom:6px;">NO TARGETS</div>`;
+    html += `<div class="btn-row"><button id="catch-skip">SKIP</button></div>`;
 
-    openModal("CATCH", html, null, {
+    openModal("CATCH", html, () => {
+      document.getElementById("gym-tooltip").classList.add("hidden");
+    }, {
       queueIfOpen: true,
       onMount: (box) => {
         const sk = box.querySelector("#catch-skip");
-        if (sk) sk.onclick = () => { closeModal(); renderAll(); };
-        box.querySelectorAll(".catch-target").forEach(btn => {
-          btn.onclick = () => {
-            const src = btn.dataset.src;
-            const uid = btn.dataset.uid;
+        if (sk) sk.onclick = () => {
+          document.getElementById("gym-tooltip").classList.add("hidden");
+          closeModal();
+          renderAll();
+        };
+        box.querySelectorAll(".catch-target").forEach(el => {
+          const uid = el.dataset.uid;
+          const entry = cardMap[uid];
+          if (entry) attachCatchTooltip(el, p, entry.card, opts);
+          el.onclick = () => {
+            const src = el.dataset.src;
             let card = null;
             if (src === "face") card = G.faceUp[city].find(c => c.uid === uid);
             else if (src === "leg") card = G.legendaries[city];
@@ -1395,6 +1495,7 @@
             if (!card) return;
 
             if (attemptCatch(p, card, city, opts)) {
+              document.getElementById("gym-tooltip").classList.add("hidden");
               if (src === "face") G.faceUp[city] = G.faceUp[city].filter(c => c.uid !== uid);
               else if (src === "leg") G.legendaries[city] = null;
               else if (src === "deck") {
@@ -1730,17 +1831,30 @@
           });
         });
         if (!waters.length) { toast("NO WATER FACE UP"); return; }
-        let h = `<div style="margin-bottom:6px;">CATCHES LEFT: ${left}</div><div class="btn-row">`;
-        waters.forEach((w, idx) => { h += `<button class="rod-pick" data-i="${idx}">${w.card.name} (${w.city}${w.card.ball ? ", " + w.card.ball : ""})</button>`; });
-        h += `<button id="rod-skip">SKIP</button></div>`;
-        openModal(n, h, null, {
+        let h = `<div style="margin-bottom:6px;">CATCHES LEFT: ${left} (HOVER FOR CALC)</div><div class="catch-grid">`;
+        waters.forEach((w, idx) => {
+          h += `<div class="catch-card-wrap rod-pick" data-i="${idx}">
+            ${renderCardHtml(w.card, false)}
+            <button class="mini-btn" style="margin-top:2px;width:100%;">${w.city.replace(" City","").replace(" Island","")}</button>
+          </div>`;
+        });
+        h += `</div><div class="btn-row"><button id="rod-skip">SKIP</button></div>`;
+        openModal(n, h, () => {
+          document.getElementById("gym-tooltip").classList.add("hidden");
+        }, {
           queueIfOpen: true,
           onMount: (box) => {
-            box.querySelector("#rod-skip").onclick = () => { closeModal(); renderAll(); };
-            box.querySelectorAll(".rod-pick").forEach(b => {
-              b.onclick = () => {
-                const w = waters[parseInt(b.dataset.i, 10)];
+            box.querySelector("#rod-skip").onclick = () => {
+              document.getElementById("gym-tooltip").classList.add("hidden");
+              closeModal();
+              renderAll();
+            };
+            box.querySelectorAll(".rod-pick").forEach(el => {
+              const w = waters[parseInt(el.dataset.i, 10)];
+              attachCatchTooltip(el, p, w.card);
+              el.onclick = () => {
                 if (attemptCatch(p, w.card, w.city)) {
+                  document.getElementById("gym-tooltip").classList.add("hidden");
                   G.faceUp[w.city] = G.faceUp[w.city].filter(c => c.uid !== w.card.uid);
                   closeModal();
                   renderAll();
@@ -1994,13 +2108,14 @@
           ${isLeg ? `<div style="font-size:4.5px;margin-top:2px;">LEGEND</div>` : ""}
         </div>
         <div class="bmc-full">
-          <div class="card-top"><strong>${c.name}</strong><span class="card-str">${c.strength}</span></div>
-          <div>${renderTypeBadges(c.types)} ${c.ball ? `[${c.ball}]` : ""}</div>
+          <div class="card-top"><strong>#${c.dex} ${c.name}${c.isShiny ? " [SHINY]" : ""}</strong><span class="card-str">${c.strength}</span></div>
+          <div style="margin:2px 0;">${renderTypeBadges(c.types)} ${c.ball ? `<strong>[${c.ball}]</strong>` : ""}</div>
           ${c.hms.length ? `<div class="card-hm">HM: ${c.hms.join(", ")}</div>` : ""}
           ${actText ? `<div class="card-act">${actText}</div>` : ""}
-          ${c.bonds.length ? `<div>B: ${c.bonds.join(",")}</div>` : ""}
-          ${c.weaknesses.length ? `<div>W: ${c.weaknesses.join(",")}</div>` : ""}
-          ${c.evolvesInto.length ? `<div>→ ${c.howEvo ? (/^\d+$/.test(c.howEvo) ? "+" + c.howEvo : c.howEvo) : "?"} ${c.evolvesInto.join("/")}</div>` : ""}
+          ${c.bonds.length ? `<div style="margin-top:2px;">BOND: ${c.bonds.join(", ")}</div>` : ""}
+          ${c.weaknesses.length ? `<div>WEAK: ${c.weaknesses.join(", ")}</div>` : ""}
+          ${c.evolvesInto.length ? `<div>EVO: ${c.howEvo ? (/^\d+$/.test(c.howEvo) ? "+" + c.howEvo : c.howEvo) : "?"} → ${c.evolvesInto.join(" / ")}</div>` : ""}
+          ${c.originCity || (c.locations && c.locations.length) ? `<div style="margin-top:2px;font-size:6px;">LOC: ${c.originCity || c.locations.join(", ")}</div>` : ""}
         </div>
       </div>`;
     }
