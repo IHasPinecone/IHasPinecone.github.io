@@ -1,23 +1,24 @@
 /**
  * scripts/mon_cards.js
  *
- * Client-side generator for Gen 1 Pokémon Game Boy-style cards.
- * - Reads pokemon.xlsx (or an uploaded .xlsx file) using SheetJS.
- * - Loads sprite art from art/Spr_1b_XXX.png (supports numeric Dex # and S1, S2... shinies).
- * - Uses mustard yellow background for normal Pokémon and lighter tan for Shiny (S1, S2...) Pokémon.
+ * Client-side generator for Gen 1 Pokémon & Item Game Boy-style cards.
+ * - Reads pokemon.xls (or an uploaded .xls/.xlsx file) using SheetJS.
+ * - Loads sprite art from art/Spr_1b_XXX.png (supports numeric Dex #, S1/S2 shinies, and It_1/It_2 items).
+ * - Uses mustard yellow background for normal Pokémon/Items and lighter tan for Shiny (S1, S2...) Pokémon.
+ * - Renders Item cards (Dex # starting with It_) on their own "items.jpg" sheet with Name, Art, "ITEM CARD" grey bar, and Ability text.
  * - Renders all text in all-caps pixel font (2x+ larger; Strength 120px).
  * - Places Pokéball to the left of Strength (hidden if Ball is empty).
  * - Colors and boxes each Type & Weakness (including EVIL = maroon/white).
  * - If HMs exist, wraps them in a grey bordered box; if none exist, leaves an empty line so Ability always starts at the same Y.
- * - Wraps own Ability in a dark mustard bordered box, or future-evolution "FUTURE: [ABILITY]" in a grey bordered box (auto-sized 1 to 4 lines).
- * - Copies Bonds forward from the first (base) evolution.
+ * - Wraps own Ability in a dark mustard bordered box (supports <br> line breaks), and shows diff-based "FUTURE: [NEW ABILITY]" in a grey bordered box (ignores lost abilities).
+ * - Bonds removed completely.
  * - Forward-only Evolution Track (50px, excludes current Pokémon's name, prefixes numeric requirements with "+").
  * - Arranges cards on a black background grid (max 10x7, 69 cards/sheet) and exports JPGs.
  */
 (function () {
   "use strict";
 
-  const EXCEL_URL = "pokemon.xlsx";
+  const EXCEL_URL = "pokemon.xls";
   const ART_DIR = "art";
   const MAX_COLS = 10;
   const MAX_ROWS = 7;
@@ -40,6 +41,7 @@
   const FUTURE_HM_BG = "#D8D8D8";
   const ACTION_BOX_BG = "#B88A18";
   const FUTURE_BOX_BG = "#B5B5B5";
+  const ITEM_BAR_BG = "#C8C8C8";
 
   const BALL_COLORS = {
     BASIC: "#E3350D",
@@ -103,6 +105,14 @@
     });
   }
 
+  async function loadFirstAvailableImage(candidates) {
+    for (const src of candidates) {
+      const img = await loadImage(src);
+      if (img) return img;
+    }
+    return null;
+  }
+
   function cleanStr(val) {
     return (val === undefined || val === null ? "" : String(val)).trim().toUpperCase();
   }
@@ -132,17 +142,39 @@
   }
 
   function parseDexInfo(dex) {
-    const s = cleanStr(dex);
-    if (!s) return { isShiny: false, artPath: null };
-    if (s.startsWith("S")) {
-      return { isShiny: true, artPath: `${ART_DIR}/Spr_1b_${s}.png` };
+    const raw = (dex === undefined || dex === null ? "" : String(dex)).trim();
+    const upper = raw.toUpperCase();
+    if (!upper) return { isShiny: false, isItem: false, artCandidates: [] };
+
+    if (upper.startsWith("IT_")) {
+      return {
+        isShiny: false,
+        isItem: true,
+        artCandidates: [
+          `${ART_DIR}/Spr_1b_${raw}.png`,
+          `${ART_DIR}/${raw}.png`,
+        ],
+      };
     }
-    const num = parseInt(s, 10);
+
+    if (upper.startsWith("S")) {
+      return {
+        isShiny: true,
+        isItem: false,
+        artCandidates: [`${ART_DIR}/Spr_1b_${upper}.png`],
+      };
+    }
+
+    const num = parseInt(upper, 10);
     if (Number.isNaN(num) || num <= 0) {
-      return { isShiny: false, artPath: null };
+      return { isShiny: false, isItem: false, artCandidates: [] };
     }
     const padded = String(num).padStart(3, "0");
-    return { isShiny: false, artPath: `${ART_DIR}/Spr_1b_${padded}.png` };
+    return {
+      isShiny: false,
+      isItem: false,
+      artCandidates: [`${ART_DIR}/Spr_1b_${padded}.png`],
+    };
   }
 
   function buildPokemonIndex(rows) {
@@ -157,34 +189,44 @@
         : [];
 
       const dex = r["Dex #"] ?? "";
-      const { isShiny, artPath } = parseDexInfo(dex);
+      const action = cleanStr(r["Action"]);
+      const { isShiny: dexShiny, isItem, artCandidates } = parseDexInfo(dex);
+      const isShiny = dexShiny || action.startsWith("SHINY:");
+      let locations = (r["Location"] ? String(r["Location"]) : "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      // Any Pokemon appearing in Viridian City appears nowhere else
+      const viridianLocs = locations.filter((l) => l.toLowerCase().includes("viridian"));
+      if (viridianLocs.length > 0) {
+        locations = [viridianLocs[0]];
+      }
       const entry = {
         dex,
         isShiny,
-        artPath,
+        isItem,
+        artKey: artCandidates[0] || "",
+        artCandidates,
         name,
         types: splitList(cleanStr(r["Type"])),
         strength: formatStrength(r["Strength"]),
         ball: cleanStr(r["Ball"]),
         hms: splitList(cleanStr(r["HMs"])),
-        action: cleanStr(r["Action"]),
-        bonds: [cleanStr(r["Bond 1"]), cleanStr(r["Bond 2"]), cleanStr(r["Bond 3"])].filter(Boolean),
+        action,
         weaknesses: splitList(cleanStr(r["Weaknesses"])),
         evolvesIntoRaw,
         evolvesIntoList,
         howItEvolves: cleanStr(r["How It Evolves"]),
-        locations: (r["Location"] ? String(r["Location"]) : "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
+        locations,
       };
-      if (name) {
+      if (name && !isItem) {
         byName.set(name, entry);
       }
       return entry;
     });
 
     for (const p of list) {
+      if (p.isItem) continue;
       for (const nextName of p.evolvesIntoList) {
         if (!preEvoOf.has(nextName)) {
           preEvoOf.set(nextName, p.name);
@@ -263,20 +305,71 @@
     return parts.join(" ");
   }
 
-  function wrapText(ctx, text, maxWidth) {
-    const words = text.split(/\s+/);
-    const lines = [];
-    let current = "";
-    for (const w of words) {
-      const test = current ? current + " " + w : w;
-      if (ctx.measureText(test).width <= maxWidth) {
-        current = test;
-      } else {
-        if (current) lines.push(current);
-        current = w;
+  function splitAbilityClauses(text) {
+    if (!text) return [];
+    const lines = String(text).split(/<br\s*\/?>/gi);
+    const clauses = [];
+    for (const line of lines) {
+      const parts = line.split(/(?<=\.)\s+/);
+      for (const part of parts) {
+        const clean = part.trim();
+        if (clean) clauses.push(clean);
       }
     }
-    if (current) lines.push(current);
+    return clauses;
+  }
+
+  function normClause(s) {
+    return String(s || "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
+  }
+
+  // Diff-based FUTURE: abilities. Compares current ability against next evolution(s);
+  // silently omits anything that is lost on evolution.
+  function getFutureAbilityDiff(pokemon, byName) {
+    if (!pokemon || !pokemon.evolvesIntoList || pokemon.evolvesIntoList.length === 0) return "";
+    const curSet = new Set(splitAbilityClauses(pokemon.action).map(normClause));
+    const added = [];
+    const seenAdded = new Set();
+    for (const nextName of pokemon.evolvesIntoList) {
+      const evo = byName.get(nextName);
+      if (!evo || !evo.action) continue;
+      for (const cl of splitAbilityClauses(evo.action)) {
+        const n = normClause(cl);
+        if (n && !curSet.has(n) && !seenAdded.has(n)) {
+          seenAdded.add(n);
+          added.push(cl);
+        }
+      }
+    }
+    if (added.length > 0) return added.join("<br>");
+    // If card itself has no own ability, look further down descendants for first new ability
+    if (!pokemon.action) {
+      const desc = getFutureDescendants(pokemon, byName).find((d) => Boolean(d.action));
+      if (desc) return desc.action;
+    }
+    return "";
+  }
+
+  function wrapText(ctx, text, maxWidth) {
+    if (!text) return [];
+    const hardLines = String(text).split(/<br\s*\/?>/gi);
+    const lines = [];
+    for (const hl of hardLines) {
+      const trimmed = hl.trim();
+      if (!trimmed) continue;
+      const words = trimmed.split(/\s+/);
+      let current = "";
+      for (const w of words) {
+        const test = current ? current + " " + w : w;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      }
+      if (current) lines.push(current);
+    }
     return lines;
   }
 
@@ -421,7 +514,118 @@
     };
   }
 
+  function renderItemCard(item, artImage) {
+    const canvas = document.createElement("canvas");
+    canvas.width = CARD_W;
+    canvas.height = CARD_H;
+    const ctx = canvas.getContext("2d");
+
+    const fontFamily = '"Press Start 2P", "Courier New", monospace';
+
+    // Background & Border (matches mustard yellow card style)
+    ctx.fillStyle = NORMAL_BG;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = BORDER_COLOR;
+    ctx.strokeRect(5, 5, CARD_W - 10, CARD_H - 10);
+
+    const padX = 28;
+    const contentW = CARD_W - padX * 2;
+
+    // Top: Item Name
+    ctx.fillStyle = TEXT_COLOR;
+    ctx.textBaseline = "top";
+    ctx.font = `56px ${fontFamily}`;
+    ctx.fillText(item.name, padX, 34, contentW);
+
+    // Upper-middle: Large Art Area
+    const artX = padX;
+    const artY = 120;
+    const artW = contentW;
+    const artH = 540;
+    ctx.fillStyle = NORMAL_BG;
+    ctx.fillRect(artX, artY, artW, artH);
+
+    if (artImage) {
+      const innerPad = 20;
+      const availW = artW - innerPad * 2;
+      const availH = artH - innerPad * 2;
+      const scale = Math.min(availW / artImage.width, availH / artImage.height);
+      const drawW = Math.round(artImage.width * scale);
+      const drawH = Math.round(artImage.height * scale);
+      const drawX = artX + Math.round((artW - drawW) / 2);
+      const drawY = artY + Math.round((artH - drawH) / 2);
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(artImage, drawX, drawY, drawW, drawH);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = NORMAL_ART_BG;
+      ctx.fillRect(artX, artY, artW, artH);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = BORDER_COLOR;
+      ctx.strokeRect(artX, artY, artW, artH);
+
+      ctx.fillStyle = TEXT_COLOR;
+      ctx.font = `56px ${fontFamily}`;
+      const artText = "[ART]";
+      const artTW = ctx.measureText(artText).width;
+      ctx.fillText(artText, artX + (artW - artTW) / 2, artY + artH / 2 - 28);
+    }
+
+    // Full-width grey "ITEM CARD" banner bar
+    const barY = artY + artH + 10;
+    const barH = 88;
+    ctx.fillStyle = ITEM_BAR_BG;
+    ctx.fillRect(5, barY, CARD_W - 10, barH);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = BORDER_COLOR;
+    ctx.beginPath();
+    ctx.moveTo(5, barY);
+    ctx.lineTo(CARD_W - 5, barY);
+    ctx.moveTo(5, barY + barH);
+    ctx.lineTo(CARD_W - 5, barY + barH);
+    ctx.stroke();
+
+    ctx.fillStyle = TEXT_COLOR;
+    ctx.font = `44px ${fontFamily}`;
+    ctx.textBaseline = "middle";
+    const barLabel = "ITEM CARD";
+    const barLabelW = ctx.measureText(barLabel).width;
+    ctx.fillText(barLabel, (CARD_W - barLabelW) / 2, barY + barH / 2 + 2);
+    ctx.textBaseline = "top";
+
+    // Bottom: Item Ability Text
+    if (item.action) {
+      let textFontSize = 44;
+      let lineH = 60;
+      let lines = [];
+      const textAreaTop = barY + barH + 34;
+      const textAreaMaxH = CARD_H - 30 - textAreaTop;
+
+      while (textFontSize >= 28) {
+        ctx.font = `${textFontSize}px ${fontFamily}`;
+        lines = wrapText(ctx, item.action, contentW);
+        if (lines.length * lineH <= textAreaMaxH) break;
+        textFontSize -= 4;
+        lineH = Math.round(textFontSize * 1.38);
+      }
+
+      ctx.fillStyle = TEXT_COLOR;
+      lines.forEach((line, i) => {
+        ctx.fillText(line, padX, textAreaTop + i * lineH, contentW);
+      });
+    }
+
+    return canvas;
+  }
+
   function renderCard(pokemon, byName, preEvoOf, artImage) {
+    if (pokemon.isItem) {
+      return renderItemCard(pokemon, artImage);
+    }
+
     const canvas = document.createElement("canvas");
     canvas.width = CARD_W;
     canvas.height = CARD_H;
@@ -526,7 +730,6 @@
     ];
 
     if (allHmTokens.length > 0) {
-      // Pre-layout HM tokens into lines inside the grey bordered box
       const hmPrefix = "HMS:";
       const hmPrefixW = ctx.measureText(hmPrefix).width + 10;
       const hmMaxX = padX + contentW - boxPadX;
@@ -592,7 +795,7 @@
       topY += hmRowBaseH + 12;
     }
 
-    // Ability (auto-sized 1 to 4 lines; dark mustard box if own ability, grey box if FUTURE:)
+    // Ability (supports <br> line breaks; dark mustard box for own ability, grey box for diff-based FUTURE:)
     if (pokemon.action) {
       const actLines = wrapText(ctx, pokemon.action, contentW - boxPadX * 2).slice(0, 4);
       const boxH = actLines.length * lineH + boxPadY * 2 - 8;
@@ -607,27 +810,29 @@
       actLines.forEach((line, i) => {
         ctx.fillText(line, padX + boxPadX, topY + boxPadY - 4 + i * lineH, contentW - boxPadX * 2);
       });
-    } else {
-      const futureWithAction = descendants.find((d) => Boolean(d.action));
-      if (futureWithAction) {
-        const evoAbilityText = `FUTURE: ${futureWithAction.action}`;
-        const evoLines = wrapText(ctx, evoAbilityText, contentW - boxPadX * 2).slice(0, 4);
-        const boxH = evoLines.length * lineH + boxPadY * 2 - 8;
-
-        ctx.fillStyle = FUTURE_BOX_BG;
-        ctx.fillRect(padX, topY - 4, contentW, boxH);
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = BORDER_COLOR;
-        ctx.strokeRect(padX, topY - 4, contentW, boxH);
-
-        ctx.fillStyle = TEXT_COLOR;
-        evoLines.forEach((line, i) => {
-          ctx.fillText(line, padX + boxPadX, topY + boxPadY - 4 + i * lineH, contentW - boxPadX * 2);
-        });
-      }
+      topY += boxH + 10;
     }
 
-    // ── Bottom-aligned stats: BONDS (from first evolution), WEAK (boxed), EVOLUTION TRACK ──
+    const futureDiff = getFutureAbilityDiff(pokemon, byName);
+    if (futureDiff) {
+      const evoAbilityText = `FUTURE: ${futureDiff}`;
+      const evoLines = wrapText(ctx, evoAbilityText, contentW - boxPadX * 2).slice(0, 4);
+      const boxH = evoLines.length * lineH + boxPadY * 2 - 8;
+
+      ctx.fillStyle = FUTURE_BOX_BG;
+      ctx.fillRect(padX, topY - 4, contentW, boxH);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = BORDER_COLOR;
+      ctx.strokeRect(padX, topY - 4, contentW, boxH);
+
+      ctx.fillStyle = TEXT_COLOR;
+      evoLines.forEach((line, i) => {
+        ctx.fillText(line, padX + boxPadX, topY + boxPadY - 4 + i * lineH, contentW - boxPadX * 2);
+      });
+      topY += boxH + 10;
+    }
+
+    // ── Bottom-aligned stats: WEAK (boxed), EVOLUTION TRACK (bonds removed) ──
     let bottomCursor = CARD_H - 20;
 
     // 1. Evolution Track (50px; excludes current Pokémon's name; omitted if fully evolved)
@@ -661,20 +866,7 @@
     ctx.font = `44px ${fontFamily}`;
     ctx.fillText(weakLabel, padX, bottomCursor + 4);
     weakLayout.draw(bottomCursor);
-    bottomCursor -= 14;
 
-    // 3. Bonds (copied forward from first/base evolution)
-    const basePoke = getBasePokemon(pokemon, byName, preEvoOf);
-    const effectiveBonds = basePoke.bonds.length > 0 ? basePoke.bonds : pokemon.bonds;
-    ctx.font = `44px ${fontFamily}`;
-    const bondsStr = effectiveBonds.length > 0 ? effectiveBonds.join(",") : "NONE";
-    const bondLines = wrapText(ctx, `BONDS:${bondsStr}`, contentW).slice(0, 2);
-    const bondBlockH = bondLines.length * lineH;
-    bottomCursor -= bondBlockH;
-    ctx.fillStyle = TEXT_COLOR;
-    bondLines.forEach((line, i) => {
-      ctx.fillText(line, padX, bottomCursor + i * lineH, contentW);
-    });
 
     return canvas;
   }
@@ -713,13 +905,20 @@
 
   async function preloadArtMap(list) {
     const artMap = new Map();
-    const uniquePaths = [...new Set(list.map((p) => p.artPath).filter(Boolean))];
-    await Promise.all(
-      uniquePaths.map(async (src) => {
-        const img = await loadImage(src);
-        artMap.set(src, img);
-      })
-    );
+    const seenKeys = new Set();
+    const tasks = [];
+
+    for (const p of list) {
+      if (!p.artKey || seenKeys.has(p.artKey)) continue;
+      seenKeys.add(p.artKey);
+      tasks.push(
+        loadFirstAvailableImage(p.artCandidates).then((img) => {
+          artMap.set(p.artKey, img);
+        })
+      );
+    }
+
+    await Promise.all(tasks);
     return artMap;
   }
 
@@ -732,11 +931,14 @@
     const artMap = await preloadArtMap(list);
 
     const groups = new Map();
+    groups.set("Items", []);
     groups.set("Non-Wild", []);
 
     for (const p of list) {
       if (!p.name) continue;
-      if (p.locations.length === 0) {
+      if (p.isItem) {
+        groups.get("Items").push(p);
+      } else if (p.locations.length === 0) {
         groups.get("Non-Wild").push(p);
       } else {
         for (const loc of p.locations) {
@@ -752,7 +954,7 @@
 
     for (const [groupName, pokemonList] of groups.entries()) {
       if (pokemonList.length === 0) continue;
-      const cards = pokemonList.map((p) => renderCard(p, byName, preEvoOf, artMap.get(p.artPath) || null));
+      const cards = pokemonList.map((p) => renderCard(p, byName, preEvoOf, artMap.get(p.artKey) || null));
 
       const totalPages = Math.ceil(cards.length / CARDS_PER_SHEET);
       for (let page = 0; page < totalPages; page++) {
@@ -821,7 +1023,7 @@
       <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px;">
         <button id="pcg-load-site" style="padding: 8px 14px; cursor: pointer;">Generate from ${EXCEL_URL}</button>
         <label style="cursor: pointer; padding: 8px 14px; border: 1px solid #888; border-radius: 4px;">
-          Or upload .xlsx: <input id="pcg-file-input" type="file" accept=".xlsx,.xls" style="margin-left: 6px;" />
+          Or upload .xls/.xlsx: <input id="pcg-file-input" type="file" accept=".xls,.xlsx" style="margin-left: 6px;" />
         </label>
         <button id="pcg-download-all" style="display: none; padding: 8px 14px; background: #E0B038; border: 2px solid #111; font-weight: bold; cursor: pointer;">Download All JPGs</button>
       </div>
@@ -840,7 +1042,7 @@
         await processWorkbook(buf, container);
         statusEl.textContent = "Done! JPG sheets generated below.";
       } catch (err) {
-        statusEl.textContent = `Could not auto-fetch ${EXCEL_URL} (${err.message}). Use the file upload button above to select pokemon.xlsx.`;
+        statusEl.textContent = `Could not auto-fetch ${EXCEL_URL} (${err.message}). Use the file upload button above to select pokemon.xls.`;
       }
     }
 
