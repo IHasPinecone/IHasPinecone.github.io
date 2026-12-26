@@ -2278,11 +2278,11 @@
   }
 
   function checkWinTrigger(p) {
-    if (calcTotalVP(p) >= 8 && G.finalRoundTriggeredBy === null) {
+    if (calcTotalVP(p) >= 15 && G.finalRoundTriggeredBy === null) {
       G.finalRoundTriggeredBy = p.name;
       const idx = G.players.indexOf(p);
       G.remainingFinalTurns = G.players.length - 1 - idx;
-      addLog(`${p.name} reached 8 VP!`);
+      addLog(`${p.name} reached 15 VP!`);
       if (G.remainingFinalTurns <= 0) finishGame();
     }
   }
