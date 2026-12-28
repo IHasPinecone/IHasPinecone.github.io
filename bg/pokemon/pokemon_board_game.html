@@ -434,7 +434,7 @@
   }
   .badge-case {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 8px;
     margin-top: 10px;
   }
@@ -1112,7 +1112,7 @@
       isEvolveOnSpendItem: a.includes("SPEND AN ITEM CARD, EVOLVE ME"),
       isReleaseOnSpendItemDraw: a.includes("SPEND AN ITEM CARD") && a.includes("RELEASE ME TO DRAW A NEW ONE"),
       isGainItemOnCatch: a.includes("WHEN YOU CATCH ME") && a.includes("GAIN AN ITEM CARD"),
-      isGainItemOnEvolve: a.includes("WHEN I EVOLVE") && (a.includes("TAKE AN ITEM CARD") || a.includes("GAIN AN ITEM CARD")),
+      isGainItemOnEvolve: a.includes("WHEN I EVOLVE") && !a.includes("FINAL STAGE") && (a.includes("TAKE AN ITEM CARD") || a.includes("GAIN AN ITEM CARD")),
       isMove1OnCatch: a.includes("WHEN YOU CATCH ME") && a.includes("MOVE 1"),
       isMove1OnEvolve: a.includes("WHEN I EVOLVE") && a.includes("MOVE 1"),
       isGainGreatBallTokenOnEvolve: a.includes("GAIN A GREAT BALL TOKEN"),
@@ -1133,7 +1133,7 @@
       isReleaseToEvolveCaught: a.includes("WHENEVER YOU CATCH A POKEMON, YOU MAY RELEASE ME TO EVOLVE IT"),
       isReleaseInsteadOfEvolve: a.includes("IF I WOULD EVOLVE, YOU MAY RELEASE ME INSTEAD TO DRAW AN ITEM CARD"),
       isKeepItemRemoveCounter: a.includes("REMOVE A COUNTER FROM ME TO PUT THAT ITEM BACK"),
-      isGainItemFinalEvo: a.includes("WHEN I EVOLVE INTO MY FINAL STAGE, TAKE AN ITEM CARD"),
+      isGainItemFinalEvo: /WHEN I EVOLVE INTO MY FINAL STAGE,?\s*(TAKE|GAIN) AN ITEM CARD/.test(a),
       isExtraMoveAfterOtherHm: a.includes("WHENEVER ANOTHER POKEMON USES FLY/AN HM"),
       isExtraMoveAfterHm: a.includes("WHENEVER YOU USE FLY/AN HM"),
       cannotGetCounters: a.includes("I CANNOT GET COUNTERS"),
@@ -1419,7 +1419,7 @@
     const entries = getVPEntries(p);
     const total = calcTotalVP(p);
     const slots = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 10; i++) {
       const e = entries[i];
       slots.push(e
         ? `<div class="badge-slot filled"><div>${escapeHtml(e.label)}</div><div>${escapeHtml(e.sub)}</div></div>`
@@ -2418,11 +2418,11 @@
   }
 
   function checkWinTrigger(p) {
-    if (calcTotalVP(p) >= 12 && G.finalRoundTriggeredBy === null) {
+    if (calcTotalVP(p) >= 10 && G.finalRoundTriggeredBy === null) {
       G.finalRoundTriggeredBy = p.name;
       const idx = G.players.indexOf(p);
       G.remainingFinalTurns = G.players.length - 1 - idx;
-      addLog(`${p.name} reached 12 VP!`);
+      addLog(`${p.name} reached 10 VP!`);
       if (G.remainingFinalTurns <= 0) finishGame();
     }
   }
