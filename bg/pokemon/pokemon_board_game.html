@@ -141,6 +141,19 @@
   .map-node.here { background: #000; color: #fff; border-color: #ffe46b; }
   .map-node.reachable { background: #7ac74c; color: #000; }
   .map-node.can-basic-move { border-color: #2b8a3e; box-shadow: 0 0 0 2px #7ac74c; }
+  .fly-badge {
+    display: inline-block;
+    font-size: 5px;
+    background: #000;
+    color: #ffe46b;
+    padding: 1px 2px;
+    margin-top: 1px;
+    border: 1px solid #000;
+  }
+  .map-node.here .fly-badge {
+    background: #ffe46b;
+    color: #000;
+  }
 
   /* Mini-cards positioned directly on the Central Board */
   .board-card-group {
@@ -744,48 +757,48 @@
     return out;
   }
 
-  // Corrected Gym Table from user prompt
+  // Updated Gym Table from spreadsheet screenshot (ignoring 's' column)
   const GYM_LEVELS = [
     { level: 1, str: 10, buff: 5,  reward: "+1 SLOT", rewardType: "SLOT" },
     { level: 2, str: 20, buff: 10, reward: "+1 SLOT", rewardType: "SLOT" },
     { level: 3, str: 30, buff: 15, reward: "+1 SLOT", rewardType: "SLOT" },
-    { level: 4, str: 40, buff: 20, reward: "+1 SLOT", rewardType: "SLOT" },
-    { level: 5, str: 60, buff: 30, reward: "BALL +1", rewardType: "BALL" },
+    { level: 4, str: 40, buff: 20, reward: "+1 ITEM", rewardType: "ITEM" },
+    { level: 5, str: 50, buff: 25, reward: "+1 SLOT", rewardType: "SLOT" },
     { level: 6, str: 60, buff: 30, reward: "BALL +1", rewardType: "BALL" },
-    { level: 7, str: 80, buff: 30, reward: "PLATEAU", rewardType: "PLATEAU" },
+    { level: 7, str: 70, buff: 30, reward: "PLATEAU", rewardType: "PLATEAU" },
     { level: 8, str: 80, buff: 30, reward: "PLATEAU", rewardType: "PLATEAU" },
   ];
 
-  // Board gym order from the 3 player board images
+  // Updated gym order per starter (Charmander lists Saffron twice at 20 & 60, no Fuschia)
   const BOARD_GYMS = {
     Charmander: [
       { city: "Vermillion City", type: "ELECTRIC" },
-      { city: "Celadon City",    type: "GRASS" },
       { city: "Saffron City",    type: "PSYCHIC" },
       { city: "Pewter City",     type: "ROCK" },
-      { city: "Cerulean City",   type: "WATER" },
-      { city: "Cinnabar Island", type: "FIRE" },
-      { city: "Fuschia City",    type: "POISON" },
-      { city: "Viridian City",   type: "GROUND" },
-    ],
-    Bulbasaur: [
       { city: "Celadon City",    type: "GRASS" },
       { city: "Cerulean City",   type: "WATER" },
-      { city: "Fuschia City",    type: "POISON" },
-      { city: "Vermillion City", type: "ELECTRIC" },
-      { city: "Cinnabar Island", type: "FIRE" },
       { city: "Saffron City",    type: "PSYCHIC" },
-      { city: "Pewter City",     type: "ROCK" },
+      { city: "Cinnabar Island", type: "FIRE" },
       { city: "Viridian City",   type: "GROUND" },
     ],
     Squirtle: [
       { city: "Fuschia City",    type: "POISON" },
       { city: "Cinnabar Island", type: "FIRE" },
-      { city: "Cerulean City",   type: "WATER" },
-      { city: "Vermillion City", type: "ELECTRIC" },
-      { city: "Pewter City",     type: "ROCK" },
-      { city: "Saffron City",    type: "PSYCHIC" },
       { city: "Celadon City",    type: "GRASS" },
+      { city: "Pewter City",     type: "ROCK" },
+      { city: "Vermillion City", type: "ELECTRIC" },
+      { city: "Cerulean City",   type: "WATER" },
+      { city: "Saffron City",    type: "PSYCHIC" },
+      { city: "Viridian City",   type: "GROUND" },
+    ],
+    Bulbasaur: [
+      { city: "Celadon City",    type: "GRASS" },
+      { city: "Cerulean City",   type: "WATER" },
+      { city: "Saffron City",    type: "PSYCHIC" },
+      { city: "Pewter City",     type: "ROCK" },
+      { city: "Cinnabar Island", type: "FIRE" },
+      { city: "Fuschia City",    type: "POISON" },
+      { city: "Vermillion City", type: "ELECTRIC" },
       { city: "Viridian City",   type: "GROUND" },
     ],
   };
@@ -804,8 +817,8 @@
   const CITIES = {
     "Pallet Town":     { x: 33, y: 64, bike: false, fly: false, stones: [], enc: false, leg: null },
     "Viridian City":   { x: 33, y: 46, bike: false, fly: false, stones: [], enc: true,  leg: null },
-    "Pewter City":     { x: 33, y: 17, bike: false, fly: false, stones: ["M.S."], enc: true, leg: null },
-    "Indigo Plateau":  { x: 18, y: 31, bike: true,  fly: true,  stones: [], enc: false, leg: "MOLTRES" },
+    "Pewter City":     { x: 33, y: 17, bike: false, fly: true,  stones: ["M.S."], enc: true, leg: null },
+    "Indigo Plateau":  { x: 18, y: 31, bike: true,  fly: false, stones: [], enc: false, leg: "MOLTRES" },
     "Cerulean City":   { x: 70, y: 15, bike: true,  fly: false, stones: [], enc: true,  leg: "MEWTWO" },
     "Saffron City":    { x: 72, y: 46, bike: false, fly: true,  stones: [], enc: true,  leg: "ZAPDOS" },
     "Celadon City":    { x: 58, y: 46, bike: true,  fly: false, stones: ["F.S.", "W.S.", "E.S.", "L.S.", "G.S.", "STONE"], enc: true, leg: null },
@@ -832,7 +845,7 @@
     ["Saffron City", "Vermillion City", null],
   ];
 
-  const BALLS = ["BASIC", "GREAT", "ULTRA"];
+  const BALLS = ["BASIC", "GREAT"];
   const PLAYER_COLORS = ["#d62828", "#1d4ed8", "#15803d"];
 
   // Index templates by name
@@ -882,7 +895,6 @@
     itemDiscard: [],
     itemShop: [],
     nonWild: {},     // name -> available count (1 each)
-    tmOffense: null, // "FIRE" | "ELECTRIC" | "WATER" | "ICE" | null (this turn)
     log: [],
     moveMode: null,  // { label, overWaterOnly, onMoved, freeAction }
     history: [],     // Undo snapshots
@@ -915,7 +927,6 @@
       itemDiscard: G.itemDiscard,
       itemShop: G.itemShop,
       nonWild: G.nonWild,
-      tmOffense: G.tmOffense,
       log: G.log,
       uidCounter,
     });
@@ -946,7 +957,6 @@
     G.itemDiscard = snap.itemDiscard;
     G.itemShop = snap.itemShop;
     G.nonWild = snap.nonWild;
-    G.tmOffense = snap.tmOffense;
     G.log = snap.log;
     G.moveMode = null;
     uidCounter = snap.uidCounter || uidCounter;
@@ -1069,10 +1079,17 @@
   function parseAbility(actionText) {
     const raw = (actionText || "").toUpperCase();
     const a = raw.replace(/<BR\s*\/?>/gi, " ");
-    const ultraMatch = a.match(/YOU MAY CATCH\s+([A-Z0-9]+)\s+WITHOUT USING ULTRA BALLS/);
     const cityEvoMatch = a.match(/WHEN YOU ENTER\s+([A-Z ]+?),?\s+EVOLVE ME/);
     const catchCountersMatch = a.match(/WHENEVER YOU CATCH A POKEMON,?\s*PUT\s+(\d+)\s+COUNTERS?\s+ON ME/);
     const gymFightMatch = a.match(/PUT\s+(\d+)\s+COUNTERS?\s+ON ME\s+IF I'M THE ONLY FIGHTING TYPE/);
+    const legReqTypeMatch = a.match(/CANNOT BE CAUGHT UNLESS YOU HAVE A STRENGTH\s+(\d+)\s+([A-Z]+)\s+POKEMON/);
+    const legReqAnyMatch = a.match(/CANNOT BE CAUGHT UNLESS YOU HAVE A STRENGTH\s+(\d+)\s+POKEMON OF ANY TYPE/);
+    let catchReq = null;
+    if (legReqAnyMatch) {
+      catchReq = { str: parseInt(legReqAnyMatch[1], 10), type: "ANY" };
+    } else if (legReqTypeMatch) {
+      catchReq = { str: parseInt(legReqTypeMatch[1], 10), type: legReqTypeMatch[2] };
+    }
     return {
       isCatch: /\bACTION:\s*CATCH\b/.test(a),
       isMove1: /\bACTION:\s*MOVE 1\b/.test(a),
@@ -1084,6 +1101,7 @@
       isStrRouteEvolve: a.includes("IF THROUGH A STR ROUTE, EVOLVE ME"),
       isFly: /\bACTION:\s*FLY\b/.test(a),
       isUsePC: a.includes("USE PC"),
+      isFreePcSwap: a.includes("REPLACE ME WITH A POKEMON IN YOUR PC FOR FREE"),
       isDiscardItemGainNew: a.includes("DISCARD AN ITEM CARD") && (a.includes("GAIN A NEW ONE") || a.includes("DRAW A NEW ONE")),
       isDiscardItemEvolve: a.includes("DISCARD AN ITEM CARD, EVOLVE ME"),
       isCatchDiscardItemEvolve: a.includes("DISCARD AN ITEM TO EVOLVE ME"),
@@ -1092,15 +1110,26 @@
       isCatchGreatRelease: (a.includes("AS IF YOU HAD GREAT BALLS") || a.includes("WITHOUT USING GREAT BALLS")) && a.includes("RELEASE ME"),
       isCatchSearchRelease: a.includes("SEARCH THE LOCATION'S DECK") && a.includes("RELEASE ME"),
       isEvolveOnSpendItem: a.includes("SPEND AN ITEM CARD, EVOLVE ME"),
-      isReleaseOnSpendItemDraw: a.includes("SPEND AN ITEM CARD, RELEASE ME TO DRAW A NEW ONE"),
-      isGainItemOnCatch: a.includes("WHEN YOU CATCH ME GAIN AN ITEM CARD"),
-      isGainItemOnEvolve: a.includes("WHEN I EVOLVE, TAKE AN ITEM CARD"),
+      isReleaseOnSpendItemDraw: a.includes("SPEND AN ITEM CARD") && a.includes("RELEASE ME TO DRAW A NEW ONE"),
+      isGainItemOnCatch: a.includes("WHEN YOU CATCH ME") && a.includes("GAIN AN ITEM CARD"),
+      isGainItemOnEvolve: a.includes("WHEN I EVOLVE") && (a.includes("TAKE AN ITEM CARD") || a.includes("GAIN AN ITEM CARD")),
+      isMove1OnCatch: a.includes("WHEN YOU CATCH ME") && a.includes("MOVE 1"),
+      isMove1OnEvolve: a.includes("WHEN I EVOLVE") && a.includes("MOVE 1"),
+      isGainGreatBallTokenOnEvolve: a.includes("GAIN A GREAT BALL TOKEN"),
       isGainItemOnGym: a.includes("BEAT A GYM, TAKE AN ITEM CARD"),
       isEvolveOnGym: a.includes("BEAT A GYM, EVOLVE ME"),
+      isEvolveAnyOnPewterBadge: a.includes("BEAT THE PEWTER CITY BADGE") && a.includes("EVOLVE ANY"),
       countersOnGymOnlyFighting: gymFightMatch ? parseInt(gymFightMatch[1], 10) : 0,
       countersOnCatch: catchCountersMatch ? parseInt(catchCountersMatch[1], 10) : 0,
       isCounterOnPokemonMove: a.includes("WHENEVER YOU MOVE USING A POKEMON, I GET A COUNTER"),
-      isCounterOnAnyMove: a.includes("WHENEVER YOU MOVE, I GET A COUNTER"),
+      isCounterOnAnyMove: /WHENEVER YOU MOVE,? I GET A COUNTER/.test(a),
+      isCounterOnWaterRouteMove: a.includes("WHENEVER YOU MOVE OVER A WATER ROUTE, I GET TWO COUNTERS"),
+      isRedirectCounterDouble: a.includes("ANOTHER POKEMON WOULD GET A COUNTER") && a.includes("TWO COUNTERS"),
+      isCounterOnUseItem: a.includes("WHENEVER YOU USE AN ITEM") && a.includes("FOUR COUNTERS"),
+      isRemoveCounterOnUseItemDraw: a.includes("REMOVE A COUNTER FROM ME TO DRAW ANOTHER ITEM"),
+      isDoubleItemGain: a.includes("GAIN AN ITEM CARD, GAIN TWO INSTEAD"),
+      isStartTurnTrainOther: a.includes("BEGINNING OF YOUR TURN") && a.includes("TRAINING ON ANY OTHER POKEMON"),
+      noWeaknessWhenCatching: a.includes("DO NOT HAVE WEAKNESSES WHEN CATCHING"),
       isReleaseToEvolveCaught: a.includes("WHENEVER YOU CATCH A POKEMON, YOU MAY RELEASE ME TO EVOLVE IT"),
       isReleaseInsteadOfEvolve: a.includes("IF I WOULD EVOLVE, YOU MAY RELEASE ME INSTEAD TO DRAW AN ITEM CARD"),
       isKeepItemRemoveCounter: a.includes("REMOVE A COUNTER FROM ME TO PUT THAT ITEM BACK"),
@@ -1109,7 +1138,7 @@
       isExtraMoveAfterHm: a.includes("WHENEVER YOU USE FLY/AN HM"),
       cannotGetCounters: a.includes("I CANNOT GET COUNTERS"),
       evolveOnCity: cityEvoMatch ? cityEvoMatch[1].trim() : null,
-      catchNoUltra: ultraMatch ? ultraMatch[1].trim() : null,
+      catchReq,
       isDoubleItem: a.includes("USE ITS EFFECT TWICE"),
       isCopyAbility: a.includes("COPY THE ABILITY"),
       isShiny: a.startsWith("SHINY:"),
@@ -1117,19 +1146,30 @@
     };
   }
 
-  function triggerMovePassives(p, viaPokemon) {
+  function triggerMovePassives(p, viaPokemon, isWaterRoute = false) {
     p.party.slice().forEach(c => {
       const pa = parseAbility(effectiveAction(c));
       if (pa.isCounterOnAnyMove || (viaPokemon && pa.isCounterOnPokemonMove)) {
         addCounters(p, c, 1);
       }
+      if (isWaterRoute && pa.isCounterOnWaterRouteMove) {
+        addCounters(p, c, 2);
+      }
     });
   }
 
-  function partyHasUltraBypass(p, targetName) {
-    if (!p || !targetName) return false;
-    const up = targetName.toUpperCase();
-    return p.party.some(c => parseAbility(effectiveAction(c)).catchNoUltra === up);
+  function partyHasNoWeaknessWhenCatching(p) {
+    return !!(p && p.party.some(c => parseAbility(effectiveAction(c)).noWeaknessWhenCatching));
+  }
+
+  function checkCatchRequirement(p, targetCard) {
+    const req = parseAbility(targetCard.action).catchReq;
+    if (!req) return { ok: true, req: null, label: "" };
+    const label = req.type === "ANY"
+      ? `STR ${req.str}+ ANY TYPE`
+      : `STR ${req.str}+ ${req.type}`;
+    const ok = p.party.some(c => !c.isShiny && calcPokemonStrength(c) >= req.str && (req.type === "ANY" || c.types.includes(req.type)));
+    return { ok, req, label };
   }
 
   function checkCityArrivalTriggers(p, city) {
@@ -1166,14 +1206,13 @@
 
   function canMeetBall(p, targetBall, overrideCard = null, opts = {}) {
     if (!targetBall) return true;
-    if (opts.targetName && targetBall === "ULTRA" && partyHasUltraBypass(p, opts.targetName)) return true;
-    if (overrideCard && parseAbility(effectiveAction(overrideCard)).catchNoUltra) return true;
     if (opts.ignoreGreatBall && targetBall === "GREAT") return true;
+    if (targetBall === "GREAT" && (p.greatBallTokens || 0) > 0) return true;
     return getBallRank(p.ball) >= getBallRank(targetBall);
   }
 
-  function isStrongAgainst(atkTypes, dfnTypes) {
-    const useTypes = G.tmOffense ? [G.tmOffense] : atkTypes;
+  function isStrongAgainst(atkTypes, dfnTypes, tmOffenseOverride = null) {
+    const useTypes = tmOffenseOverride ? [tmOffenseOverride] : atkTypes;
     for (const a of useTypes) {
       let mult = 1;
       for (const d of dfnTypes) {
@@ -1190,13 +1229,20 @@
 
   function calcBattleStrength(card, targetTypes) {
     const base = calcPokemonStrength(card);
-    return isStrongAgainst(card.types, targetTypes) ? base * 2 : base;
+    return isStrongAgainst(card.types, targetTypes, card.tmOffense || null) ? base * 2 : base;
+  }
+
+  function isWeakToTarget(card, targetTypes, p = null) {
+    if (p && partyHasNoWeaknessWhenCatching(p)) return false;
+    return (card.weaknesses || []).some(w => targetTypes.includes(w));
   }
 
   function calcCatchCheck(p, targetCard, opts = {}) {
     if (targetCard.isShiny) {
       return {
         ballOk: true,
+        reqOk: true,
+        reqLabel: "",
         targetStr: targetCard.strength,
         targetBall: targetCard.ball || "NONE",
         details: ["SHINY: ALWAYS CAUGHT (SENT TO PC)"],
@@ -1204,24 +1250,34 @@
         winnerName: null,
       };
     }
-    const ballOk = !!opts.ignoreBall || canMeetBall(p, targetCard.ball, opts.overrideCard, { ...opts, targetName: targetCard.name });
+    const ballOk = !!opts.ignoreBall || canMeetBall(p, targetCard.ball, opts.overrideCard, opts);
+    const reqCheck = checkCatchRequirement(p, targetCard);
     let winnerName = null;
     const details = [];
+    if (reqCheck.req) {
+      details.push(`REQ: ${reqCheck.label} (${reqCheck.ok ? "OK" : "NOT MET"})`);
+    }
     p.party.forEach(c => {
       if (c.isShiny) {
         details.push(`${c.name}: 0 (SHINY)`);
         return;
       }
       const raw = calcPokemonStrength(c);
-      const strong = isStrongAgainst(c.types, targetCard.types);
+      const strong = isStrongAgainst(c.types, targetCard.types, c.tmOffense || null);
+      const weak = isWeakToTarget(c, targetCard.types, p);
       const eff = strong ? raw * 2 : raw;
-      const beats = eff >= targetCard.strength;
+      const effTarget = weak ? targetCard.strength * 2 : targetCard.strength;
+      const beats = eff >= effTarget;
       if (beats && !winnerName) winnerName = c.name;
-      details.push(`${c.name}: ${raw}${strong ? " x2 = " + eff + " [STRONG]" : ""}${beats ? " >= " + targetCard.strength + " OK" : ""}`);
+      const tmTag = c.tmOffense ? ` [TM:${c.tmOffense}]` : "";
+      const weakTag = weak ? ` vs ${effTarget} [WEAK x2]` : "";
+      details.push(`${c.name}${tmTag}: ${raw}${strong ? " x2 = " + eff + " [STRONG]" : ""}${weakTag}${beats ? " >= " + effTarget + " OK" : ""}`);
     });
-    const canCatch = !!opts.autoCatch || (ballOk && !!winnerName);
+    const canCatch = !!opts.autoCatch || (ballOk && reqCheck.ok && !!winnerName);
     return {
       ballOk,
+      reqOk: reqCheck.ok,
+      reqLabel: reqCheck.label,
       targetStr: targetCard.strength,
       targetBall: targetCard.ball || "BASIC",
       details,
@@ -1373,8 +1429,16 @@
     openModal(`${p.name} - ${total} VP`, `<div class="badge-case">${slots.join("")}</div>`);
   }
 
-  function addCounters(p, card, amount) {
+  function addCounters(p, card, amount, skipRedirect = false) {
     if (amount <= 0) return;
+    if (!skipRedirect) {
+      const redirect = p.party.find(x => x.uid !== card.uid && parseAbility(effectiveAction(x)).isRedirectCounterDouble);
+      if (redirect) {
+        addLog(`${p.name}: ${redirect.name} redirected counter from ${card.name} -> +2`);
+        addCounters(p, redirect, 2, true);
+        return;
+      }
+    }
     if (parseAbility(effectiveAction(card)).cannotGetCounters) {
       addLog(`${p.name}: ${card.name} cannot gain counters`);
       return;
@@ -1466,13 +1530,21 @@
     addLog(`${p.name}: ${card.name} evolved into ${newCard.name}!`);
     toast(`${card.name} -> ${newCard.name}`);
 
-    // Generic evolution item triggers (e.g., Meowth, Caterpie/Metapod/Weedle/Kakuna)
+    // Generic evolution triggers parsed from card text
     const oldPa = parseAbility(card.action);
     if (oldPa.isGainItemOnEvolve) {
       drawItemCard(p);
     }
     if (!newCard.evolvesInto.length && oldPa.isGainItemFinalEvo) {
       drawItemCard(p);
+    }
+    if (oldPa.isGainGreatBallTokenOnEvolve) {
+      p.greatBallTokens = (p.greatBallTokens || 0) + 1;
+      addLog(`${p.name}: ${card.name} evolved -> +1 GREAT BALL TOKEN (total ${p.greatBallTokens})`);
+      toast("+1 GREAT BALL TOKEN");
+    }
+    if (oldPa.isMove1OnEvolve) {
+      startMoveMode(`${card.name} EVOLVE MOVE 1`, { viaPokemon: true, sourceUid: newCard.uid });
     }
     checkNumericEvolution(p, newCard);
   }
@@ -1495,7 +1567,13 @@
     addLog(`${p.name} released ${card.name}${origin ? " back to " + origin : ""}`);
   }
 
-  function drawItemCard(p) {
+  function drawItemCard(p, noDouble = false) {
+    if (!noDouble && p.party.some(c => parseAbility(effectiveAction(c)).isDoubleItemGain)) {
+      addLog(`${p.name}: double item gain triggered!`);
+      drawItemCard(p, true);
+      drawItemCard(p, true);
+      return;
+    }
     if (G.itemShop.length > 0) {
       let h = `<div style="margin-bottom:6px;">PICK AN ITEM FROM SHOP:</div><div class="btn-row">`;
       G.itemShop.forEach((it, idx) => {
@@ -1592,8 +1670,12 @@
 
   function sendCaughtToPlayer(p, card, sourceCity) {
     card.originCity = card.originCity || sourceCity;
-    if (parseAbility(card.action).isGainItemOnCatch) {
+    const caughtPa = parseAbility(card.action);
+    if (caughtPa.isGainItemOnCatch) {
       drawItemCard(p);
+    }
+    if (caughtPa.isMove1OnCatch) {
+      startMoveMode(`${card.name} CATCH MOVE 1`, { viaPokemon: true, sourceUid: card.uid });
     }
     if (card.isShiny || p.party.length >= p.partySlots) {
       card.counters = 0;
@@ -1668,17 +1750,33 @@
       sendCaughtToPlayer(p, targetCard, sourceCity);
       return true;
     }
-    if (!opts.ignoreBall && !canMeetBall(p, targetCard.ball, opts.overrideCard, { ...opts, targetName: targetCard.name })) {
+    if (!opts.ignoreBall && !canMeetBall(p, targetCard.ball, opts.overrideCard, opts)) {
       toast(`NEED ${targetCard.ball} BALL`);
       return false;
     }
-    // Check if any party mon can defeat target (auto-select without prompting; doubles strength if strong)
-    const winner = p.party.find(c => !c.isShiny && calcBattleStrength(c, targetCard.types) >= targetCard.strength);
-    if (!winner) {
-      toast(`NEED STR ${targetCard.strength}`);
+    const reqCheck = checkCatchRequirement(p, targetCard);
+    if (!reqCheck.ok) {
+      toast(`REQ: ${reqCheck.label}`);
       return false;
     }
-    addLog(`${p.name}: ${winner.name} (${calcBattleStrength(winner, targetCard.types)}) caught ${targetCard.name} (${targetCard.strength})`);
+    // Check if any party mon can defeat target (strong = attacker x2; weak = target x2 unless Jynx)
+    const winner = p.party.find(c => {
+      if (c.isShiny) return false;
+      const eff = calcBattleStrength(c, targetCard.types);
+      const effTarget = isWeakToTarget(c, targetCard.types, p) ? targetCard.strength * 2 : targetCard.strength;
+      return eff >= effTarget;
+    });
+    if (!winner) {
+      toast(`STR TOO LOW`);
+      return false;
+    }
+    if (!opts.ignoreBall && !opts.ignoreGreatBall && targetCard.ball === "GREAT" && getBallRank(p.ball) < getBallRank("GREAT") && (p.greatBallTokens || 0) > 0) {
+      p.greatBallTokens -= 1;
+      addLog(`${p.name} spent 1 GREAT BALL TOKEN (${p.greatBallTokens} left)`);
+    }
+    const winWeak = isWeakToTarget(winner, targetCard.types, p);
+    const effTarget = winWeak ? targetCard.strength * 2 : targetCard.strength;
+    addLog(`${p.name}: ${winner.name} (${calcBattleStrength(winner, targetCard.types)}) caught ${targetCard.name} (${effTarget}${winWeak ? " WEAK x2" : ""})`);
     sendCaughtToPlayer(p, targetCard, sourceCity);
     return true;
   }
@@ -2155,10 +2253,17 @@
       summonFromDeckAndCatch(p, "PORYGON");
     } else if (n === "SILPH SCOPE") {
       summonFromDeckAndCatch(p, "GASTLY");
-    } else if (n === "TM01") { G.tmOffense = "FIRE"; toast("OFFENSE: FIRE"); }
-    else if (n === "TM02") { G.tmOffense = "ELECTRIC"; toast("OFFENSE: ELECTRIC"); }
-    else if (n === "TM03") { G.tmOffense = "WATER"; toast("OFFENSE: WATER"); }
-    else if (n === "TM04") { G.tmOffense = "ICE"; toast("OFFENSE: ICE"); }
+    } else if (n === "TM01" || n === "TM02" || n === "TM03" || n === "TM04") {
+      const tmType = n === "TM01" ? "FIRE" : (n === "TM02" ? "ELECTRIC" : (n === "TM03" ? "WATER" : "ICE"));
+      if (p.party.length > 0) {
+        pickPartyCardModal(`${n}: PICK 1 MON (${tmType} OFFENSE)`, p.party, target => {
+          target.tmOffense = tmType;
+          addLog(`${p.name}: ${n} set ${target.name} offense to ${tmType} this turn`);
+          toast(`${target.name}: ${tmType}`);
+          renderAll();
+        }, false);
+      }
+    }
 
     // Party-only passive: "WHENEVER YOU SPEND AN ITEM CARD, RELEASE ME TO DRAW A NEW ONE." (e.g., Clefairy/Clefable)
     const relDraw = p.party.find(c => parseAbility(effectiveAction(c)).isReleaseOnSpendItemDraw);
@@ -2185,7 +2290,33 @@
         promptEvolution(p, c, c.counters || 0, false);
       }
     });
-    // Party-only passive: "WHEN YOU USE AN ITEM CARD, YOU MAY REMOVE A COUNTER FROM ME TO PUT THAT ITEM BACK INTO YOUR HAND." (e.g., Mr. Mime)
+    // Party-only passive: "WHENEVER YOU USE AN ITEM, PUT FOUR COUNTERS ON ME." (e.g., Weezing)
+    p.party.slice().forEach(c => {
+      if (parseAbility(effectiveAction(c)).isCounterOnUseItem) {
+        addCounters(p, c, 4);
+      }
+    });
+    // Party-only passive: "WHEN YOU USE AN ITEM CARD, YOU MAY REMOVE A COUNTER FROM ME TO DRAW ANOTHER ITEM." (e.g., Mr. Mime)
+    const mimeDraw = p.party.find(c => parseAbility(effectiveAction(c)).isRemoveCounterOnUseItemDraw && c.counters > 0);
+    if (mimeDraw) {
+      openModal(mimeDraw.name, `<div style="margin-bottom:6px;">REMOVE 1 COUNTER FROM ${mimeDraw.name} TO DRAW ANOTHER ITEM?</div><div class="btn-row">
+        <button id="mime-draw-yes">YES (-1 COUNTER)</button>
+        <button id="mime-draw-skip">SKIP</button>
+      </div>`, null, {
+        queueIfOpen: true,
+        onMount: (box) => {
+          box.querySelector("#mime-draw-yes").onclick = () => {
+            mimeDraw.counters -= 1;
+            addLog(`${p.name}: ${mimeDraw.name} removed 1 counter to draw an item`);
+            closeModal();
+            drawItemCard(p);
+            renderAll();
+          };
+          box.querySelector("#mime-draw-skip").onclick = () => { closeModal(); renderAll(); };
+        }
+      });
+    }
+    // Party-only passive: "WHEN YOU USE AN ITEM CARD, YOU MAY REMOVE A COUNTER FROM ME TO PUT THAT ITEM BACK INTO YOUR HAND." 
     const mime = p.party.find(c => parseAbility(effectiveAction(c)).isKeepItemRemoveCounter && c.counters > 0);
     if (mime && item) {
       openModal(mime.name, `<div style="margin-bottom:6px;">REMOVE 1 COUNTER FROM ${mime.name} TO RETURN ${item.name} TO HAND?</div><div class="btn-row">
@@ -2232,7 +2363,7 @@
       toast(`GO TO ${gymObj.city}`);
       return;
     }
-    if (p.badges.some(b => b.city === gymObj.city)) {
+    if (p.badges.some(b => b.level === gymObj.level)) {
       toast("ALREADY BEATEN");
       return;
     }
@@ -2252,6 +2383,7 @@
     toast(`BADGE #${gymObj.level}!`);
 
     if (lvl.rewardType === "SLOT") p.partySlots += 1;
+    else if (lvl.rewardType === "ITEM") drawItemCard(p);
     else if (lvl.rewardType === "BALL") {
       const curIdx = BALLS.indexOf(p.ball);
       if (curIdx < BALLS.length - 1) p.ball = BALLS[curIdx + 1];
@@ -2272,17 +2404,25 @@
           addCounters(p, c, pa.countersOnGymOnlyFighting);
         }
       }
+      if (pa.isEvolveAnyOnPewterBadge && gymObj.city === "Pewter City") {
+        const elig = p.party.filter(x => x.evolvesInto && x.evolvesInto.length);
+        if (elig.length) {
+          pickPartyCardModal(`${c.name}: EVOLVE ANY POKEMON`, elig, target => {
+            promptEvolution(p, target, target.counters || 0, false);
+          }, true);
+        }
+      }
     });
     checkWinTrigger(p);
     renderAll();
   }
 
   function checkWinTrigger(p) {
-    if (calcTotalVP(p) >= 15 && G.finalRoundTriggeredBy === null) {
+    if (calcTotalVP(p) >= 12 && G.finalRoundTriggeredBy === null) {
       G.finalRoundTriggeredBy = p.name;
       const idx = G.players.indexOf(p);
       G.remainingFinalTurns = G.players.length - 1 - idx;
-      addLog(`${p.name} reached 15 VP!`);
+      addLog(`${p.name} reached 12 VP!`);
       if (G.remainingFinalTurns <= 0) finishGame();
     }
   }
@@ -2297,7 +2437,10 @@
     if (G.gameOver) return;
     pushUndo();
     refillShopAndBoard();
-    G.tmOffense = null;
+    G.players.forEach(pl => {
+      pl.party.forEach(c => { c.tmOffense = null; });
+      pl.pc.forEach(c => { c.tmOffense = null; });
+    });
     G.moveMode = null;
 
     if (G.remainingFinalTurns !== null) {
@@ -2315,6 +2458,16 @@
     p.actionsLeft = 3;
     p.usedActions = new Set();
 
+    // Start-of-turn passive: Lickitung training on any other Pokemon
+    p.party.slice().forEach(c => {
+      if (parseAbility(effectiveAction(c)).isStartTurnTrainOther && p.party.length > 1) {
+        const others = p.party.filter(x => x.uid !== c.uid);
+        pickPartyCardModal(`${c.name}: PUT TRAINING ON:`, others, target => {
+          addCounters(p, target, 1);
+          renderAll();
+        }, true);
+      }
+    });
     // Ditto ability copy prompt at start of turn
     const ditto = p.party.find(c => c.name === "DITTO");
     if (ditto && p.party.length > 1) {
@@ -2377,8 +2530,10 @@
         `<span class="p-token" style="background:${pl.color};">${pl.name[0]}</span>`
       ).join("");
       const short = name.replace(" City", "").replace(" Island", "").replace("Town", "").trim();
+      const flyBadge = c.fly ? `<div class="fly-badge">✈ FLY</div>` : "";
       return `<div class="${cls.join(" ")}" data-city="${name}" style="left:${c.x}%;top:${c.y}%;">
         <div>${short}</div>
+        ${flyBadge}
         ${tokens ? `<div class="token-row">${tokens}</div>` : ""}
       </div>`;
     }).join("");
@@ -2395,7 +2550,7 @@
           const from = p.city;
           p.city = dest;
           addLog(`${p.name}: ${from} -> ${dest} (BASIC MOVE)`);
-          triggerMovePassives(p, false);
+          triggerMovePassives(p, false, nb.isWater);
           checkCityArrivalTriggers(p, dest);
           if (nb.hm) maybeOfferHmBonusMove(p, null);
           renderAll();
@@ -2417,7 +2572,7 @@
           G.moveMode = null;
         }
         addLog(`${p.name}: ${from} -> ${dest}`);
-        triggerMovePassives(p, viaPoke);
+        triggerMovePassives(p, viaPoke, nb.isWater);
         checkCityArrivalTriggers(p, dest);
         if (cb) cb(from, dest, nb);
         if (nb.hm && !G.moveMode) maybeOfferHmBonusMove(p, srcUid);
@@ -2448,7 +2603,7 @@
       if (c.isShiny) cls.push("shiny");
       if (isLeg) cls.push("legendary");
       if (hc) cls.push(hc);
-      const ballTag = c.ball ? (c.ball === "ULTRA" ? "U" : (c.ball === "GREAT" ? "G" : c.ball[0])) : "";
+      const ballTag = c.ball ? (c.ball === "GREAT" ? "G" : c.ball[0]) : "";
       const topColor = (TYPE_COLORS[c.types[0]] || ["#ccc"])[0];
       return `<div class="${cls.join(" ")}">
         <div class="bmc-short">
@@ -2459,7 +2614,7 @@
         </div>
         <div class="bmc-full">
           <div class="card-top"><strong>#${c.dex} ${c.name}${c.isShiny ? " [SHINY]" : ""}</strong><span class="card-str">${c.strength}</span></div>
-          <div style="margin:2px 0;">${renderTypeBadges(c.types)} ${c.ball ? `<strong>[${c.ball}]</strong>` : ""}</div>
+          <div style="margin:2px 0;">${renderTypeBadges(c.types)} ${c.ball ? `<strong>[${c.ball}]</strong>` : ""}${c.tmOffense ? ` <strong>[TM:${c.tmOffense}]</strong>` : ""}</div>
           ${c.hms.length ? `<div class="card-hm">HM: ${c.hms.join(", ")}</div>` : ""}
           ${actText ? `<div class="card-act">${formatActionHtml(actText)}</div>` : ""}
           ${getFutureAbilityDiff(c).map(d => `<div class="card-act future">FUTURE: ${formatActionHtml(d.text)}</div>`).join("")}
@@ -2492,8 +2647,8 @@
     const partyRawStr = calcPartyTotalStrength(p);
     platBtn.disabled = p.city !== "Indigo Plateau" || !p.plateauUnlocked || p.champion || partyRawStr < 50 || p.usedActions.has("plateau") || p.actionsLeft <= 0;
     platBtn.textContent = p.champion ? "CHAMPION" : `INDIGO PLATEAU (${partyRawStr}/50)`;
-    const hereGym = p.gyms.find(g => g.city === p.city);
-    const hereGymBeaten = hereGym && p.badges.some(b => b.city === hereGym.city);
+    const hereGym = p.gyms.find(g => g.city === p.city && !p.badges.some(b => b.level === g.level)) || p.gyms.find(g => g.city === p.city);
+    const hereGymBeaten = hereGym && p.badges.some(b => b.level === hereGym.level);
     const cgBtn = document.getElementById("btn-challenge-gym");
     if (hereGym && !hereGymBeaten) {
       const hereCalc = calcGymFight(p, hereGym);
@@ -2558,7 +2713,7 @@
 
     document.getElementById("ball-track").innerHTML = BALLS.map(b =>
       `<span class="ball-step ${p.ball === b ? "active" : ""}">${b}</span>`
-    ).join("") + (p.masterBall ? `<span class="ball-step active">MASTER</span>` : "");
+    ).join("") + (p.greatBallTokens > 0 ? `<span class="ball-step active">GB TOKEN x${p.greatBallTokens}</span>` : "") + (p.masterBall ? `<span class="ball-step active">MASTER</span>` : "");
 
     document.getElementById("btn-basic-move").disabled = p.usedActions.has("move") || p.actionsLeft <= 0;
     document.getElementById("btn-use-pc").disabled = p.usedActions.has("pc") || p.actionsLeft <= 0;
@@ -2571,7 +2726,7 @@
     const tbody = document.querySelector("#gym-table tbody");
     tbody.innerHTML = p.gyms.map(g => {
       const lvl = GYM_LEVELS[g.level - 1];
-      const beaten = p.badges.some(b => b.city === g.city);
+      const beaten = p.badges.some(b => b.level === g.level);
       const here = p.city === g.city;
       const gCalc = calcGymFight(p, g);
       return `<tr class="gym-hover ${beaten ? "beaten" : ""}" data-glevel="${g.level}">
@@ -2846,6 +3001,7 @@
         starter,
         city: "Pallet Town",
         ball: "BASIC",
+        greatBallTokens: 0,
         partySlots: 2,
         party: [starterCard],
         pc: [],
@@ -2868,7 +3024,6 @@
     G.remainingFinalTurns = null;
     G.gameOver = false;
     G.log = [];
-    G.tmOffense = null;
     G.moveMode = null;
     modalQueue = [];
     modalOpen = false;
