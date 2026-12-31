@@ -5,7 +5,10 @@
     "week": 5,
     "review": "Merry Christmas. I got the latest Weezer album through the radio this week. If I didn't say anything it's because I have no thoughts on that song.",
     "lyric": "Nobody cares but that's quite alright with me",
-    "score": 0
+    "score": 0,
+    "cover": "songs/weezer-dont-make-it-weird.jpg",
+    "release_year": "2026",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/07/63/30/076330e8-59b7-1ca2-20c4-1d3898c2c136/mzaf_6272213587385378649.plus.aac.p.m4a"
   },
   {
     "name": "We Might As Well Be Strangers",
@@ -13,7 +16,10 @@
     "week": 5,
     "review": "Rivers is so lucky that Wednesday is here and that the hook is good, because this song was really close to being bad.",
     "lyric": "I was Nancy you were Vicious, uh huh. Now I'm not sure I even miss us, uh-huh.",
-    "score": 1
+    "score": 1,
+    "cover": "songs/weezer-we-might-as-well-be-strangers.jpg",
+    "release_year": "2026",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f0/83/16/f0831624-7755-dc3a-6a28-242dedf23f12/mzaf_833108635738822074.plus.aac.p.m4a"
   },
   {
     "name": "C.E.O.",
@@ -21,7 +27,10 @@
     "week": 5,
     "review": "Damn I love that line ^<br>But, if I ignore that line this song sounds awful. Don't worry though, the worst song on the album is the next one.",
     "lyric": "I've got to keep this rocket in the sky",
-    "score": 0
+    "score": 0,
+    "cover": "songs/weezer-ceo.jpg",
+    "release_year": "2026",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/af/de/19/afde1946-6158-1ef6-8079-8b0fd6cb41f6/mzaf_5576551895875200290.plus.aac.p.m4a"
   },
   {
     "name": "Hoops",
@@ -29,7 +38,10 @@
     "week": 5,
     "review": "HOOPS! JUMP JUMP JUMPING THROUGH HOOPS!",
     "lyric": "Hoops! Jump jump jumping through hoops",
-    "score": 0
+    "score": 0,
+    "cover": "songs/weezer-hoops.jpg",
+    "release_year": "2026",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/8b/1a/d78b1ae3-b263-71c4-2e13-6298a6b6070f/mzaf_9762150707475107075.plus.aac.p.m4a"
   },
   {
     "name": "The Show Must Go On",
@@ -37,7 +49,10 @@
     "week": 5,
     "review": "Remember, just like your father said: you need to pray to God when you're going to bed.",
     "lyric": "This is big time football, in case you hadn't heard.",
-    "score": 1
+    "score": 1,
+    "cover": "songs/weezer-the-show-must-go-on.jpg",
+    "release_year": "2026",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cd/ed/b5/cdedb5e7-246c-6463-8f8a-930f7b9d44c8/mzaf_16673091579802902360.plus.aac.p.m4a"
   },
   {
     "name": "The Hitchhiker's Guide to the Galaxy Radio Series",
